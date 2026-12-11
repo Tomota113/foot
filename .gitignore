@@ -1,0 +1,15 @@
+# Cache de Godot 4 (régénéré automatiquement à l'ouverture du projet)
+.godot/
+
+# Exports et modèles Android
+/android/
+/build/
+export_credentials.cfg
+
+# Fichiers temporaires et système
+*.tmp
+*.translation
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
