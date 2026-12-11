@@ -1,14 +1,11 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://c55nwxqxkbeb8"]
 
-[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" uid="uid://bfg71das2m1d3" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://scenes/terrain.tscn" id="2_terrain"]
 
-[node name="Main" type="Node2D"]
+[node name="Main" type="Node2D" unique_id=1820947062]
 script = ExtResource("1_main")
 
-[node name="Message" type="Label" parent="."]
-offset_left = 40.0
-offset_top = 40.0
-offset_right = 640.0
-offset_bottom = 80.0
-theme_override_font_sizes/font_size = 28
-text = "Foot - étape 1 : le projet fonctionne !"
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1658449304]
+
+[node name="Terrain" parent="." unique_id=1155430634 instance=ExtResource("2_terrain")]

@@ -13,3 +13,8 @@ export_credentials.cfg
 Thumbs.db
 .vscode/
 .idea/
+
+# Python (scripts de tools/)
+__pycache__/
+*.pyc
+.venv/
