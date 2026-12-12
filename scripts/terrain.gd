@@ -3,7 +3,7 @@ extends Node2D
 # Terrain de futsal : dessin (fond, pelouse, buts) et murs invisibles.
 # Le centre du terrain est en (0, 0). L'axe x va vers la droite, l'axe y vers le BAS.
 # L'équipe de gauche défend le but en x négatif, celle de droite le but en x positif.
-# Affichage en 3/4 : la pelouse est vue de dessus, les buts sont dessinés « debout ».
+# Affichage en 3/4 : la pelouse est vue de dessus, les buts (images d'agy) sont « debout ».
 
 # Échelle : nombre de pixels du monde pour 1 mètre (1 pixel d'art = 2 pixels du monde).
 const PX_PAR_METRE := 28.0
@@ -31,11 +31,13 @@ const COULEUR_CIEL := Color("f08c5a")
 const COULEUR_TRIBUNE := Color("8a7f74")
 const COULEUR_SABLE := Color("b98a5a")
 const COULEUR_PANNEAUX := Color("2b2d42")
-# Buts provisoires vus en 3/4 : la barre est dessinée au-dessus de la ligne de but.
-const HAUTEUR_BUT := 40.0  # hauteur apparente des poteaux (2 m, un peu écrasés par la vue 3/4)
-const COULEUR_POTEAU := Color("f4f1e6")
-const COULEUR_FILET := Color(1, 1, 1, 0.25)
-
+# Buts dessinés par agy (vue 3/4) : on place l'image pour que le pied du poteau du bas
+# (point repère donné dans assets/README.md, en pixels d'art) tombe sur le poteau du terrain.
+const TEXTURE_BUT_GAUCHE := preload("res://assets/sprites/but_gauche.png")
+const TEXTURE_BUT_DROIT := preload("res://assets/sprites/but_droit.png")
+const PIED_POTEAU_BAS_GAUCHE := Vector2(17, 68)
+const PIED_POTEAU_BAS_DROIT := Vector2(2, 68)
+const PIXELS_MONDE_PAR_PIXEL_ART := 2.0
 
 func _ready() -> void:
 	_creer_murs()
@@ -59,28 +61,11 @@ func _dessiner_decor() -> void:
 
 
 func _dessiner_but(cote: int) -> void:
-	var x_ligne := cote * DEMI_LONGUEUR
-	var x_fond := x_ligne + cote * PROFONDEUR_BUT
-	var haut := -LARGEUR_BUT / 2  # y du poteau du haut
-	var bas := LARGEUR_BUT / 2  # y du poteau du bas
-	var h := HAUTEUR_BUT
-
-	# Filet : du haut de la barre jusqu'au fond du but, au sol
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(x_ligne, haut - h), Vector2(x_ligne, bas - h),
-		Vector2(x_fond, bas), Vector2(x_fond, haut),
-	]), COULEUR_FILET)
-	for i in range(1, 6):
-		var t := i / 6.0
-		draw_line(Vector2(x_ligne, lerpf(haut, bas, t) - h), Vector2(x_fond, lerpf(haut, bas, t)), COULEUR_FILET, 1)
-
-	# Poteaux (verticaux à l'écran) et barre transversale : contour sombre puis blanc
-	for couleur_et_largeur in [[Color("2a2a2a"), 8.0], [COULEUR_POTEAU, 4.0]]:
-		var couleur: Color = couleur_et_largeur[0]
-		var largeur: float = couleur_et_largeur[1]
-		draw_line(Vector2(x_ligne, haut), Vector2(x_ligne, haut - h), couleur, largeur)
-		draw_line(Vector2(x_ligne, bas), Vector2(x_ligne, bas - h), couleur, largeur)
-		draw_line(Vector2(x_ligne, haut - h), Vector2(x_ligne, bas - h), couleur, largeur)
+	var texture := TEXTURE_BUT_GAUCHE if cote < 0 else TEXTURE_BUT_DROIT
+	var pied := PIED_POTEAU_BAS_GAUCHE if cote < 0 else PIED_POTEAU_BAS_DROIT
+	var poteau_bas := Vector2(cote * DEMI_LONGUEUR, LARGEUR_BUT / 2)  # pied du poteau du bas, sur le terrain
+	var coin := poteau_bas - pied * PIXELS_MONDE_PAR_PIXEL_ART
+	draw_texture_rect(texture, Rect2(coin, texture.get_size() * PIXELS_MONDE_PAR_PIXEL_ART), false)
 
 
 # Crée les murs invisibles : un StaticBody2D avec plusieurs rectangles de collision.

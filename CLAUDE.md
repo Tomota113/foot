@@ -257,6 +257,9 @@ Physique du ballon maison (vitesse + frottement + rebond), pas de RigidBody2D.
   nœud `Ambiance` (AudioStreamPlayer) de main.tscn relancé par son signal `finished`.
   (Dans les scripts de test, « resources still in use at exit » est normal : la scène est encore
   là quand le test quitte.)
+- **Buts d'agy** (12/12, 1h40) : `terrain.gd` dessine `but_gauche.png` / `but_droit.png` (×2) en
+  plaçant le pied du poteau du bas (repère d'`assets/README.md`) sur (±560, 42). Le reste des sprites
+  3/4 (joueurs, gardiens, stade) attend le quota Nano Banana (réinitialisation annoncée vers 04h46).
 
 ## Couches de collision (physique 2D)
 - Couche 1 = murs (StaticBody2D du terrain, valeur par défaut).
