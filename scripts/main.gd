@@ -21,6 +21,8 @@ const CHEMIN_LIGUE := "res://data/ligue_zemoria.json"
 const COULEURS_MAILLOTS := [Color("c8102e"), Color("0047ab")]
 const COULEURS_SHORTS := [Color("ffffff"), Color("ffd700")]
 const COULEURS_GARDIENS := [Color("39d98a"), Color("f2c230"), Color("ff4fa3"), Color("8a4fff"), Color("15151a")]
+# Maillots de secours si aucune couleur du club n'est assez visible (ex. NKO contre MAR).
+const COULEURS_SECOURS := [Color("d62828"), Color("1d4ed8"), Color("f2c230"), Color("15151a"), Color("ffffff")]
 const COULEUR_PELOUSE := Color("4f9a3a")
 const ECART_COULEUR_MIN := 0.45  # en dessous, deux couleurs se confondent à l'écran
 const COULEURS_PEAU := [Color("8d5524"), Color("5c3a1e"), Color("c68642"), Color("3d2314"), Color("a0662f")]
@@ -71,20 +73,18 @@ func _ready() -> void:
 
 
 # Maillot = couleur principale du club, short = secondaire. Si la principale se confond avec
-# la pelouse ou avec le maillot adverse, l'équipe joue avec sa couleur secondaire.
+# la pelouse ou avec le maillot adverse, on essaie la secondaire, puis une couleur de secours.
 func _choisir_couleurs(donnees_equipes: Array) -> void:
 	for equipe in 2:
 		var club: Dictionary = donnees_equipes[equipe]
 		noms_equipes[equipe] = club["abreviation"]
-		maillots[equipe] = Color(club["couleurs"]["principale"])
-		shorts[equipe] = Color(club["couleurs"]["secondaire"])
-		var confondu := _ecart(maillots[equipe], COULEUR_PELOUSE) < ECART_COULEUR_MIN
+		var principale := Color(club["couleurs"]["principale"])
+		var secondaire := Color(club["couleurs"]["secondaire"])
+		var interdites := [COULEUR_PELOUSE]
 		if equipe == 1:
-			confondu = confondu or _ecart(maillots[1], maillots[0]) < ECART_COULEUR_MIN
-		if confondu:
-			var echange: Color = maillots[equipe]
-			maillots[equipe] = shorts[equipe]
-			shorts[equipe] = echange
+			interdites.append(maillots[0])
+		maillots[equipe] = _premiere_couleur_libre([principale, secondaire] + COULEURS_SECOURS, interdites)
+		shorts[equipe] = principale if maillots[equipe] == secondaire else secondaire
 
 
 # Écart entre deux couleurs (distance entre leurs composantes rouge, vert, bleu).
@@ -92,15 +92,16 @@ func _ecart(a: Color, b: Color) -> float:
 	return Vector3(a.r - b.r, a.g - b.g, a.b - b.b).length()
 
 
-func _couleur_gardien(deja_prises: Array) -> Color:
-	for couleur: Color in COULEURS_GARDIENS:
+# Première couleur de « candidates » assez différente de toutes les couleurs « interdites ».
+func _premiere_couleur_libre(candidates: Array, interdites: Array) -> Color:
+	for couleur: Color in candidates:
 		var libre := true
-		for autre: Color in deja_prises:
+		for autre: Color in interdites:
 			if _ecart(couleur, autre) < ECART_COULEUR_MIN:
 				libre = false
 		if libre:
 			return couleur
-	return COULEURS_GARDIENS[0]
+	return candidates[0]
 
 
 # « club » : les données JSON de l'équipe (vide = joueurs par défaut, stats à 70).
@@ -128,7 +129,7 @@ func _creer_equipe(equipe: int, club: Dictionary) -> void:
 			var prises := maillots.duplicate()
 			if equipe == 1:
 				prises.append(_joueur_au_poste(0, "GB").couleur_maillot)
-			joueur.couleur_maillot = _couleur_gardien(prises)
+			joueur.couleur_maillot = _premiere_couleur_libre(COULEURS_GARDIENS, prises)
 			joueur.couleur_short = Color("15151a")
 		else:
 			joueur.couleur_maillot = maillots[equipe]
@@ -154,22 +155,24 @@ func _physics_process(delta: float) -> void:
 			if minuteur <= 0.0:
 				_fin_de_pause()
 		Etat.FIN:
-			# ui_accept = Entrée ou Espace (action fournie par Godot). On recharge la scène = nouveau match.
-			if Input.is_action_just_pressed("ui_accept"):
+			# ui_accept = Entrée ou Espace (action fournie par Godot). Espace sert aussi à changer de
+			# joueur : on l'ignore ici pour ne pas relancer par erreur. Recharger la scène = nouveau match.
+			if Input.is_action_just_pressed("ui_accept") and not Input.is_action_just_pressed("changer_joueur"):
 				get_tree().reload_current_scene()
 
 
 # Recopie la fiche JSON d'un joueur (nom, numéro, stats 1-99) dans le Joueur.
 func _appliquer_fiche(joueur: Joueur, fiche: Dictionary) -> void:
-	joueur.prenom = fiche["prenom"]
-	joueur.nom = fiche["nom"]
+	joueur.prenom = str(fiche["prenom"])
+	joueur.nom = str(fiche["nom"])
 	joueur.numero = int(fiche["numero"])
 	var stats: Dictionary = fiche["stats"]
-	joueur.stat_vitesse = int(stats["vitesse"])
-	joueur.stat_passe = int(stats["passe"])
-	joueur.stat_tir = int(stats["tir"])
-	joueur.stat_defense = int(stats["defense"])
-	joueur.stat_gardien = int(stats["gardien"])
+	# clampi garde la stat entre 1 et 99 même si le fichier contient une valeur hors limites.
+	joueur.stat_vitesse = clampi(int(stats["vitesse"]), 1, 99)
+	joueur.stat_passe = clampi(int(stats["passe"]), 1, 99)
+	joueur.stat_tir = clampi(int(stats["tir"]), 1, 99)
+	joueur.stat_defense = clampi(int(stats["defense"]), 1, 99)
+	joueur.stat_gardien = clampi(int(stats["gardien"]), 1, 99)
 
 
 # Tout le monde à sa place, ballon au centre, et le pivot de « equipe » prêt à engager.
@@ -214,10 +217,13 @@ func _fin_de_pause() -> void:
 			hud.afficher_message("")
 			_changer_etat(Etat.JEU, 0.0)
 		Etat.BUT:
-			# L'équipe qui a encaissé engage.
-			var a_encaisse := 1 if signf(ballon.position.x) == _joueur_au_poste(0, "PIV").sens else 0
 			hud.afficher_message("")
-			_preparer_engagement(a_encaisse)
+			if temps_restant <= 0.0:
+				_fin_de_periode()  # but sur le gong : pas d'engagement
+			else:
+				# L'équipe qui a encaissé engage.
+				var a_encaisse := 1 if signf(ballon.position.x) == _joueur_au_poste(0, "PIV").sens else 0
+				_preparer_engagement(a_encaisse)
 		Etat.MI_TEMPS:
 			# Changement de côté : chaque joueur attaque dans l'autre sens, formation en miroir.
 			for joueur: Joueur in conteneur_joueurs.get_children():

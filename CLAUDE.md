@@ -235,6 +235,11 @@ Physique du ballon maison (vitesse + frottement + rebond), pas de RigidBody2D.
   par défaut. Réglages après essais (stats très étagées dans la ligue, KOM 82 de moyenne → DAB 57) :
   arrêts du gardien et tacles moins sensibles aux stats. Banc d'essai (10 matchs IA) : ~3,5 buts
   par match, l'équipe la plus forte gagne le plus souvent, surprises possibles.
+  Relecture 7 + 8 (agy) : 2 🔴 et 4 🟠 corrigés — maillots : principale, sinon secondaire, sinon
+  `COULEURS_SECOURS` (NKO contre MAR finissaient tous deux en blanc ; écart minimal vérifié sur les
+  56 paires = 0,45) ; `Ligue.charger()` écarte les équipes mal formées (`_equipe_valide`) et renvoie
+  vide s'il en reste moins de 2 (repli sur les équipes par défaut) ; stats bornées 1-99 ; but sur le
+  gong → fin de période directe ; Espace ne relance pas le match sur l'écran de fin.
 
 ## Couches de collision (physique 2D)
 - Couche 1 = murs (StaticBody2D du terrain, valeur par défaut).
