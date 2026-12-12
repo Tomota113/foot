@@ -131,7 +131,7 @@ Physique du ballon maison (vitesse + frottement + rebond), pas de RigidBody2D.
 | 4 | Ballon : frottement, rebonds, conduite, tir | ✅ commité, à tester par l'utilisateur |
 | 5 | Équipes 5v5 (losange 1-2-1 + gardien), passe, changement de joueur | ✅ commité, à tester par l'utilisateur |
 | 5b | Look 3/4 : sprites d'agy (3/4) + intégration (résolution 640×360, tri par profondeur) | en partie : rendu 3/4 en place avec formes provisoires ; joueurs, gardiens, buts et fond d'agy en attente (quota Nano Banana) |
-| 6 | IA de base (zones, pressing, porteur, gardien) | à faire |
+| 6 | IA de base (zones, pressing, porteur, gardien) | ✅ commité, à tester par l'utilisateur |
 | 7 | Règles : buts, score, engagement, chrono 2×3 min, fin de match | à faire |
 | 8 | Stats JSON (`data/ligue_<id>.json`, produit par agy) qui influencent le jeu | à faire |
 
@@ -183,6 +183,27 @@ Physique du ballon maison (vitesse + frottement + rebond), pas de RigidBody2D.
   (0, 0), triangle blanc sous le joueur contrôlé ; `couleur_short`, `couleur_peau`.
   `ballon.gd` : sprite d'agy animé selon la distance roulée + ombre. `docs/.gdignore` : Godot
   n'importe pas les images de docs/.
+- **Étape 6** : `scripts/ia.gd` (`class_name IA`, fonctions `static`) appelé par `joueur.gd` pour
+  tout joueur non contrôlé. Sans ballon : le joueur de champ le plus proche du ballon y va (presse
+  ou ballon libre) — dans l'équipe humaine seulement pour les ballons libres ; personne ne presse
+  un gardien qui a le ballon ; les autres vont à leur place dans le bloc (`position_base` décalée
+  de 60 % du x du ballon, y = 0,8 × base + 0,4 × ballon, +3 m quand l'équipe a le ballon).
+  Porteur (décision toutes les 0,35 s) : tir à moins de 9 m (point au hasard entre les poteaux),
+  passe au démarqué si un adversaire est à moins de 2,2 m (`meilleur_receveur` : ligne de passe libre,
+  vers l'avant), sinon il avance en s'écartant de l'adversaire. Gardien : 1,2 m devant sa ligne,
+  suit le ballon (y × 0,35), anticipe les tirs, sort sur les ballons libres à moins de 4 m, relance
+  après 0,8 s (ou dégage s'il n'y a personne).
+  Tacles (`joueur.gd`, humain compris, automatiques) : à moins de 24 px du porteur adverse, toutes
+  les 1 s, chance 25 % + (défense − vitesse du porteur)/150 (5 à 70 %) ; porteur protégé 0,5 s
+  après une prise ; le taclé ne peut pas retacler tout de suite. Le gardien n'est pas taclable.
+  Arrêts (`ballon.gd`) : un seul essai par gardien et par tir, chance 95 % − (vitesse − (400 +
+  3 × stat_gardien))/400 (15 à 95 %), portée +12 px. Nouvelles stats : `stat_defense`,
+  `stat_gardien` (GB à 75 en attendant le JSON). `main.gd` : `humain_joue` (false = IA contre IA),
+  le contrôle ne passe jamais au gardien, et **l'équipe traitée en premier alterne à chaque image**
+  (`process_physics_priority` 1/2, ballon à 10) : sinon l'équipe traitée en second gagnait 2 fois
+  plus de matchs.
+  Banc d'essai : match IA contre IA de 6 min simulé en 2 s (`godot4 --headless --fixed-fps 60`).
+  Résultat : ~2 à 3 buts par match, ~30 tirs, possession équilibrée, équité vérifiée en miroir.
 
 ## Couches de collision (physique 2D)
 - Couche 1 = murs (StaticBody2D du terrain, valeur par défaut).
@@ -193,6 +214,8 @@ Physique du ballon maison (vitesse + frottement + rebond), pas de RigidBody2D.
 ## Tester sans fenêtre (Claude)
 - Scripts de test temporaires (`extends SceneTree`, lancés avec `godot4 --headless --path . -s <script>`)
   rangés dans le scratchpad, pas dans le projet. Simuler les touches avec `Input.action_press()`.
+- `--fixed-fps 60` fait tourner la simulation aussi vite que possible (6 min de match en 2 s).
+- Dans un script `-s`, les nœuds créés dans `_ready()` n'existent qu'après `await physics_frame`.
 - Si l'éditeur est ouvert, le cache des `class_name` peut ne pas être à jour en ligne de commande :
   dans ces scripts de test, ne pas typer avec les `class_name` du projet.
 

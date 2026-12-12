@@ -14,6 +14,7 @@ const DISTANCE_CONTROLE := Joueur.RAYON + RAYON + 4.0  # distance à laquelle on
 const DISTANCE_CONDUITE := Joueur.RAYON + RAYON + 3.0  # écart joueur-ballon pendant la conduite
 const DISTANCE_PERTE := 40.0  # si le ballon est bloqué loin du porteur (mur), il le perd
 const DELAI_REPRISE := 0.3  # secondes pendant lesquelles le frappeur ne peut pas reprendre le ballon
+const PORTEE_EN_PLUS_GARDIEN := 12.0  # le gardien attrape le ballon de plus loin (il plonge)
 const TEXTURE_BALLON := preload("res://assets/sprites/ballon.png")  # 4 images de 8×8 en ligne
 const TEXTURE_OMBRE := preload("res://assets/sprites/ombre_ballon.png")
 const PIXELS_PAR_IMAGE := 6.0  # le ballon change d'image tous les 6 px parcourus (il « roule »)
@@ -22,11 +23,18 @@ var porteur: Joueur = null  # joueur qui a le ballon (null = ballon libre)
 var dernier_frappeur: Joueur = null
 var temps_depuis_frappe := 0.0
 var distance_roulee := 0.0  # sert à choisir l'image de l'animation
+var temps_depuis_prise := 0.0  # depuis quand le porteur actuel a le ballon (protège des tacles)
+var _porteur_precedent: Joueur = null
+var gardien_deja_essaye: Joueur = null  # gardien qui a déjà tenté d'arrêter le tir en cours
 
 
 func _physics_process(delta: float) -> void:
 	temps_depuis_frappe += delta
 	distance_roulee += velocity.length() * delta
+	temps_depuis_prise += delta
+	if porteur != _porteur_precedent:
+		temps_depuis_prise = 0.0
+		_porteur_precedent = porteur
 	queue_redraw()
 	if porteur != null:
 		_suivre_porteur()
@@ -70,23 +78,43 @@ func _suivre_porteur() -> void:
 
 
 # Le joueur le plus proche d'un ballon assez lent en prend le contrôle.
+# Un gardien atteint aussi les ballons rapides (tirs), plus loin, mais il n'a qu'un essai
+# par tir : il l'arrête avec une chance qui baisse quand le tir est fort (voir _chance_arret).
 func _chercher_porteur() -> void:
-	if velocity.length() > VITESSE_MAX_CONTROLE:
-		return
-	var distance_min := DISTANCE_CONTROLE
+	var vitesse := velocity.length()
+	var meilleure_distance := INF
 	for joueur: Joueur in get_tree().get_nodes_in_group("joueurs"):
 		if joueur == dernier_frappeur and temps_depuis_frappe < DELAI_REPRISE:
 			continue  # le frappeur ne reprend pas tout de suite son propre ballon
 		var distance := position.distance_to(joueur.position)
-		if distance < distance_min:
-			distance_min = distance
+		if joueur.poste == "GB" and vitesse > VITESSE_MAX_CONTROLE:
+			# Tir : un seul essai par gardien et par tir.
+			if distance < DISTANCE_CONTROLE + PORTEE_EN_PLUS_GARDIEN and joueur != gardien_deja_essaye:
+				gardien_deja_essaye = joueur
+				if randf() < _chance_arret(joueur, vitesse):
+					porteur = joueur
+					return
+			continue
+		var portee := DISTANCE_CONTROLE
+		if joueur.poste == "GB":
+			portee += PORTEE_EN_PLUS_GARDIEN
+		if vitesse <= VITESSE_MAX_CONTROLE and distance < portee and distance < meilleure_distance:
+			meilleure_distance = distance
 			porteur = joueur
+
+
+# Chance d'arrêt : 95 % pour un tir lent ; elle baisse de 1 % tous les 4 px/s au-dessus du seuil
+# du gardien (400 + 3 × stat_gardien), sans descendre sous 15 %.
+func _chance_arret(gardien: Joueur, vitesse: float) -> float:
+	var seuil := 400.0 + 3.0 * gardien.stat_gardien
+	return clampf(0.95 - (vitesse - seuil) / 400.0, 0.15, 0.95)
 
 
 # Appelée par un joueur pour tirer ou passer : le ballon part dans la direction donnée.
 func frapper(direction: Vector2, vitesse: float) -> void:
 	dernier_frappeur = porteur
 	porteur = null
+	gardien_deja_essaye = null
 	temps_depuis_frappe = 0.0
 	velocity = direction.normalized() * vitesse
 

@@ -6,6 +6,7 @@
 radius = 5.0
 
 [node name="Ballon" type="CharacterBody2D" groups=["ballon"]]
+process_physics_priority = 10
 collision_layer = 4
 collision_mask = 1
 motion_mode = 1

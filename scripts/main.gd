@@ -24,6 +24,9 @@ const COULEURS_PEAU := [Color("8d5524"), Color("5c3a1e"), Color("c68642"), Color
 @onready var ballon: Ballon = $Objets/Ballon
 @onready var conteneur_joueurs: Node2D = $Objets/Joueurs
 
+# false = mode « regarder » : les deux équipes sont jouées par l'IA.
+@export var humain_joue := true
+
 var joueur_controle: Joueur = null
 
 
@@ -31,7 +34,8 @@ func _ready() -> void:
 	for equipe in 2:
 		_creer_equipe(equipe)
 	# Au coup d'envoi, on contrôle le joueur de champ le plus proche du ballon (le pivot).
-	_controler(_joueur_le_plus_proche_du_ballon(null))
+	if humain_joue:
+		_controler(_joueur_le_plus_proche_du_ballon(null))
 	print("Foot : 5 contre 5 prêt (étape 5)")
 
 
@@ -47,7 +51,9 @@ func _creer_equipe(equipe: int) -> void:
 			place.x = -place.x
 			joueur.orientation = Vector2.LEFT
 		joueur.position = place
+		joueur.position_base = place
 		if joueur.poste == "GB":
+			joueur.stat_gardien = 75
 			joueur.couleur_maillot = COULEURS_GARDIENS[equipe]
 			joueur.couleur_short = Color("15151a")
 		else:
@@ -58,9 +64,14 @@ func _creer_equipe(equipe: int) -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	# Quand un coéquipier reçoit le ballon (une passe), on prend automatiquement son contrôle.
+	_alterner_ordre_des_equipes()
+	if not humain_joue:
+		return
+	# Quand un coéquipier de champ reçoit le ballon, on prend automatiquement son contrôle.
+	# (Le gardien reste à l'IA : il relance lui-même.)
 	var porteur := ballon.porteur
-	if porteur != null and porteur.equipe == EQUIPE_HUMAINE and porteur != joueur_controle:
+	if porteur != null and porteur.equipe == EQUIPE_HUMAINE and porteur.poste != "GB" \
+			and porteur != joueur_controle:
 		_controler(porteur)
 
 	# Espace : on passe au joueur de champ le plus proche du ballon (autre que l'actuel).
@@ -69,6 +80,15 @@ func _physics_process(_delta: float) -> void:
 		var suivant := _joueur_le_plus_proche_du_ballon(joueur_controle)
 		if suivant != null:
 			_controler(suivant)
+
+
+# Godot traite les nœuds l'un après l'autre : l'équipe traitée en second voit déjà les nouvelles
+# positions de l'autre, ce qui l'avantage. On alterne donc l'équipe qui passe en premier à chaque
+# image. process_physics_priority : plus petit = traité plus tôt (le ballon a 10 : toujours après).
+func _alterner_ordre_des_equipes() -> void:
+	var equipe_en_premier := Engine.get_physics_frames() % 2
+	for joueur: Joueur in conteneur_joueurs.get_children():
+		joueur.process_physics_priority = 1 if joueur.equipe == equipe_en_premier else 2
 
 
 # Joueur de champ de l'équipe humaine le plus proche du ballon, sans compter « a_exclure ».

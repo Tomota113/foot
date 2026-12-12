@@ -3,7 +3,7 @@ extends CharacterBody2D
 # Un joueur de futsal. Dessiné en 3/4 avec des formes simples, en attendant les sprites d'agy.
 # Sa position (0, 0) est celle de ses PIEDS : la collision (un cercle) est au sol.
 # S'il est contrôlé, il obéit aux flèches, passe avec X et tire avec C ;
-# sinon il reste immobile (l'IA viendra à l'étape 6).
+# sinon c'est l'IA qui le dirige (voir ia.gd). Tout joueur proche du porteur adverse tente un tacle.
 
 const RAYON := 10.0  # rayon du joueur en pixels (environ 0,35 m)
 const ACCELERATION := 1400.0  # vitesse gagnée par seconde quand on appuie (px/s²)
@@ -13,6 +13,9 @@ const ANGLE_MAX_PASSE := PI / 3  # on cherche un receveur à 60° maximum de son
 const VITESSE_ARRIVEE_PASSE := 180.0  # vitesse du ballon en arrivant au receveur (px/s)
 const VITESSE_MAX_PASSE := 650.0
 const DISTANCE_PASSE_DANS_LE_VIDE := 200.0  # si personne n'est dans la bonne direction
+const DISTANCE_TACLE := 24.0  # on peut prendre le ballon au porteur adverse à moins de 24 px
+const DELAI_ENTRE_TACLES := 1.0  # secondes entre deux tentatives de tacle d'un même joueur
+const PROTECTION_APRES_PRISE := 0.5  # on ne peut pas tacler un joueur qui vient d'avoir le ballon
 const TEXTURE_OMBRE := preload("res://assets/sprites/ombre_joueur.png")
 const COULEUR_CHEVEUX := Color("1c1410")
 const COULEUR_CHAUSSURES := Color("15151a")
@@ -25,11 +28,16 @@ const COULEUR_CHAUSSURES := Color("15151a")
 @export_range(1, 99) var stat_vitesse := 70
 @export_range(1, 99) var stat_tir := 70
 @export_range(1, 99) var stat_passe := 70
+@export_range(1, 99) var stat_defense := 70
+@export_range(1, 99) var stat_gardien := 20
 
 var equipe := 0  # 0 = équipe de gauche (humain), 1 = équipe de droite
 var poste := "ALA"  # GB, FIX, ALA ou PIV (voir data/README.md)
 var orientation := Vector2.RIGHT  # direction dans laquelle le joueur regarde
 var ballon: Ballon  # le ballon du match, retrouvé grâce à son groupe
+var position_base := Vector2.ZERO  # place dans la formation (donnée par main.gd)
+var temps_reflexion := randf() * IA.TEMPS_REFLEXION  # minuteur des décisions de l'IA
+var delai_tacle := 0.0
 
 
 func _ready() -> void:
@@ -42,6 +50,8 @@ func _physics_process(delta: float) -> void:
 	if est_controle:
 		# Vecteur de longueur 0 à 1 selon les flèches enfoncées (diagonales comprises).
 		direction = Input.get_vector("gauche", "droite", "haut", "bas")
+	else:
+		direction = IA.direction(self, delta)
 
 	if direction != Vector2.ZERO:
 		orientation = direction.normalized()
@@ -49,6 +59,9 @@ func _physics_process(delta: float) -> void:
 		velocity = velocity.move_toward(direction * vitesse_max(), ACCELERATION * delta)
 	else:
 		velocity = velocity.move_toward(Vector2.ZERO, FREINAGE * delta)
+		# À l'arrêt, un joueur de l'IA regarde le ballon (utile pour recevoir une passe).
+		if not est_controle and not a_le_ballon() and position.distance_to(ballon.position) > 1.0:
+			orientation = (ballon.position - position).normalized()
 
 	# Déplace le joueur selon velocity et le fait glisser le long des murs.
 	move_and_slide()
@@ -60,6 +73,8 @@ func _physics_process(delta: float) -> void:
 			tirer()
 		elif Input.is_action_just_pressed("passer"):
 			passer()
+
+	_tenter_tacle(delta)
 
 
 # Vitesse de pointe selon la stat : 1 → 141 px/s (5 m/s), 99 → 279 px/s (10 m/s).
@@ -74,6 +89,29 @@ func a_le_ballon() -> bool:
 	return ballon != null and ballon.porteur == self
 
 
+# +1 si l'équipe attaque vers la droite (équipe 0), -1 sinon.
+func sens_attaque() -> float:
+	return 1.0 if equipe == 0 else -1.0
+
+
+# Près du porteur adverse, on tente de lui prendre le ballon (pas au gardien qui l'a en main).
+# Chance de réussite : 25 % de base, plus si notre défense dépasse sa vitesse (entre 5 et 70 %).
+func _tenter_tacle(delta: float) -> void:
+	delai_tacle -= delta
+	var porteur := ballon.porteur
+	if porteur == null or porteur.equipe == equipe or porteur.poste == "GB" or delai_tacle > 0.0:
+		return
+	if ballon.temps_depuis_prise < PROTECTION_APRES_PRISE:
+		return
+	if position.distance_to(porteur.position) > DISTANCE_TACLE:
+		return
+	delai_tacle = DELAI_ENTRE_TACLES
+	var chance := clampf(0.25 + (stat_defense - porteur.stat_vitesse) / 150.0, 0.05, 0.7)
+	if randf() < chance:
+		ballon.porteur = self
+		porteur.delai_tacle = DELAI_ENTRE_TACLES  # le joueur taclé ne peut pas retacler tout de suite
+
+
 # Tir dans la direction où regarde le joueur.
 func tirer() -> void:
 	# Puissance selon la stat : 1 → 454 px/s (16 m/s), 99 → 846 px/s (30 m/s).
@@ -84,9 +122,11 @@ func tirer() -> void:
 	ballon.frapper(direction, puissance)
 
 
-# Passe vers le coéquipier visé (ou dans le vide si personne n'est dans la bonne direction).
-func passer() -> void:
-	var receveur := _choisir_receveur()
+# Passe vers « receveur » s'il est donné (IA), sinon vers le coéquipier visé avec l'orientation
+# (humain), ou dans le vide si personne n'est dans la bonne direction.
+func passer(receveur: Joueur = null) -> void:
+	if receveur == null:
+		receveur = _choisir_receveur()
 	var direction := orientation
 	var distance := DISTANCE_PASSE_DANS_LE_VIDE
 	if receveur != null:
