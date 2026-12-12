@@ -63,19 +63,21 @@ func _suivre_porteur() -> void:
 		porteur = null
 
 
-# Un joueur assez proche d'un ballon assez lent en prend le contrôle.
+# Le joueur le plus proche d'un ballon assez lent en prend le contrôle.
 func _chercher_porteur() -> void:
 	if velocity.length() > VITESSE_MAX_CONTROLE:
 		return
+	var distance_min := DISTANCE_CONTROLE
 	for joueur: Joueur in get_tree().get_nodes_in_group("joueurs"):
 		if joueur == dernier_frappeur and temps_depuis_frappe < DELAI_REPRISE:
 			continue  # le frappeur ne reprend pas tout de suite son propre ballon
-		if position.distance_to(joueur.position) < DISTANCE_CONTROLE:
+		var distance := position.distance_to(joueur.position)
+		if distance < distance_min:
+			distance_min = distance
 			porteur = joueur
-			return
 
 
-# Appelée par un joueur pour tirer (et plus tard passer) : le ballon part dans la direction donnée.
+# Appelée par un joueur pour tirer ou passer : le ballon part dans la direction donnée.
 func frapper(direction: Vector2, vitesse: float) -> void:
 	dernier_frappeur = porteur
 	porteur = null

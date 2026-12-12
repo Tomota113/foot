@@ -105,7 +105,7 @@ Physique du ballon maison (vitesse + frottement + rebond), pas de RigidBody2D.
 | 2 | Terrain futsal 40×20 m, lignes, buts, murs | ✅ validé |
 | 3 | Joueur contrôlé au clavier | ✅ commité, à tester par l'utilisateur |
 | 4 | Ballon : frottement, rebonds, conduite, tir | ✅ commité, à tester par l'utilisateur |
-| 5 | Équipes 5v5 (losange 1-2-1 + gardien), passe, changement de joueur | à faire |
+| 5 | Équipes 5v5 (losange 1-2-1 + gardien), passe, changement de joueur | ✅ commité, à tester par l'utilisateur |
 | 6 | IA de base (zones, pressing, porteur, gardien) | à faire |
 | 7 | Règles : buts, score, engagement, chrono 2×3 min, fin de match | à faire |
 | 8 | Stats JSON (`data/ligue_<id>.json`, produit par agy) qui influencent le jeu | à faire |
@@ -138,6 +138,17 @@ Physique du ballon maison (vitesse + frottement + rebond), pas de RigidBody2D.
   Tir (C) dans `joueur.gd` : puissance 450 + 4 × `stat_tir` px/s, écart d'angle aléatoire de 12°
   (stat 1) à 2° (stat 99). Course à 90 % avec le ballon.
   Groupes (définis dans les .tscn) : `joueurs`, `ballon`.
+- **Étape 5** : `main.gd` = le match. Il crée les 10 joueurs en code (`preload` de joueur.tscn +
+  `instantiate()`) dans le nœud `Joueurs` (placé AVANT `Ballon` dans l'arbre : le ballon est traité
+  après les joueurs). Formation `FORMATION` en mètres pour l'équipe de gauche (GB -19, FIX -12,
+  ALA -7/±6, PIV -3,5), x inversé pour l'équipe de droite. Couleurs en dur pour l'instant
+  (rouge/bleu, gardiens jaune/orange) : les couleurs JSON viendront à l'étape 8.
+  `Joueur` : `equipe` (0 = gauche = humain), `poste`, `stat_passe`. Passe (X) : receveur = coéquipier
+  à moins de 60° de l'orientation (score = angle + distance/400), sinon passe dans le vide de 200 px.
+  Vitesse de passe = distance × FROTTEMENT + 180 (arrive à ~180 px/s, donc contrôlable), max 650.
+  Imprécision 8° → 1° selon `stat_passe`. Prise de balle : le joueur le plus proche (relecture 4).
+  Contrôle : à la réception d'une passe, le contrôle passe au receveur ; Espace = joueur de champ le
+  plus proche du ballon (jamais le GB), ignoré si on a le ballon. L'équipe de droite est immobile.
 
 ## Couches de collision (physique 2D)
 - Couche 1 = murs (StaticBody2D du terrain, valeur par défaut).
