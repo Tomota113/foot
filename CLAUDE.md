@@ -311,6 +311,9 @@ Physique du ballon maison (vitesse + frottement + rebond), pas de RigidBody2D.
   1 normal, 2 difficile, gardée d'un match à l'autre) ; `Main.BONUS_DIFFICULTE` = −15 / 0 / +10 ajoutés
   à toutes les stats des joueurs de l'IA (`_ajuster_difficulte`, bornes 1-99) quand un humain joue.
 
+- **Secousse au but** (`main.gd`, `_process`) : 0,5 s de secousse de la caméra (`offset` ±5 px) avec un
+  léger zoom (+3 %) qui cache les bords du décor ; s'éteint progressivement, figée pendant la pause.
+
 ## Couches de collision (physique 2D)
 - Couche 1 = murs (StaticBody2D du terrain, valeur par défaut).
 - Couche 2 = joueurs : `collision_layer = 2`, `collision_mask = 3` (murs + autres joueurs).

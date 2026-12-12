@@ -37,6 +37,8 @@ const DUREE_MI_TEMPS := 180.0  # secondes de jeu par mi-temps (2 × 3 min)
 const PAUSE_ENGAGEMENT := 1.0  # tout est figé un instant avant le coup d'envoi
 const PAUSE_BUT := 2.5
 const PAUSE_MI_TEMPS := 3.0
+const DUREE_SECOUSSE := 0.5  # secousse de la caméra après un but (secondes)
+const ZOOM_CAMERA := 0.5
 const MAX_LIGNES_BUTEURS := 4  # lignes de buteurs dans le tableau de fin de match
 
 # @onready : la variable est remplie juste avant _ready(), quand les nœuds enfants existent.
@@ -45,6 +47,7 @@ const MAX_LIGNES_BUTEURS := 4  # lignes de buteurs dans le tableau de fin de mat
 @onready var conteneur_joueurs: Node2D = $Objets/Joueurs
 @onready var hud: Hud = $Hud
 @onready var ambiance: AudioStreamPlayer = $Ambiance
+@onready var camera: Camera2D = $Camera2D
 
 # false = mode « regarder » : les deux équipes sont jouées par l'IA.
 @export var humain_joue := true
@@ -55,6 +58,7 @@ var minuteur := 0.0  # temps restant de la pause en cours (engagement, but, mi-t
 var periode := 1  # 1re ou 2e mi-temps
 var temps_restant := DUREE_MI_TEMPS  # le chrono s'arrête pendant les pauses, comme en futsal
 var score := [0, 0]
+var secousse := 0.0  # temps restant de la secousse de la caméra
 var en_pause := false  # Échap pendant le match : tout est figé
 var message_avant_pause := ["", ""]
 var equipe_au_ballon_avant := -1  # pour repérer le moment où l'adversaire récupère le ballon
@@ -165,6 +169,17 @@ func _creer_equipe(equipe: int, club: Dictionary) -> void:
 		conteneur_joueurs.add_child(joueur)
 
 
+# _process est appelée à chaque image affichée : parfait pour un effet visuel comme la secousse.
+# La caméra zoome un peu en même temps, pour que la secousse ne montre jamais le bord du décor.
+func _process(delta: float) -> void:
+	if en_pause or secousse <= 0.0:
+		return
+	secousse = maxf(secousse - delta, 0.0)
+	var force := secousse / DUREE_SECOUSSE  # de 1 à 0 : la secousse s'éteint peu à peu
+	camera.zoom = Vector2.ONE * ZOOM_CAMERA * (1.0 + 0.03 * force)
+	camera.offset = Vector2(randf_range(-5, 5), randf_range(-4, 4)) * force
+
+
 func _physics_process(delta: float) -> void:
 	if en_pause:
 		return  # rien n'avance, pas même le chrono
@@ -238,6 +253,7 @@ func _but() -> void:
 	hud.afficher_score(score)
 	Sons.jouer("but")
 	Sons.jouer("foule_but")
+	secousse = DUREE_SECOUSSE
 	# Buteur = dernier joueur à avoir touché le ballon ; s'il est de l'autre équipe : contre son camp.
 	var buteur := ballon.dernier_joueur()
 	var nom_buteur: String = noms_equipes[marqueur]
