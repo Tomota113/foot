@@ -104,10 +104,18 @@ func _chercher_porteur() -> void:
 
 
 # Chance d'arrêt : 95 % pour un tir lent ; elle baisse de 1 % tous les 4 px/s au-dessus du seuil
-# du gardien (400 + 3 × stat_gardien), sans descendre sous 15 %.
+# du gardien (350 + 3 × stat_gardien), sans descendre sous 15 %.
 func _chance_arret(gardien: Joueur, vitesse: float) -> float:
-	var seuil := 400.0 + 3.0 * gardien.stat_gardien
+	var seuil := 350.0 + 3.0 * gardien.stat_gardien
 	return clampf(0.95 - (vitesse - seuil) / 400.0, 0.15, 0.95)
+
+
+# Change de porteur tout de suite (tacle) : la protection contre les tacles démarre à cet instant,
+# même pour les joueurs traités plus tard dans la même image.
+func changer_porteur(nouveau: Joueur) -> void:
+	porteur = nouveau
+	_porteur_precedent = nouveau
+	temps_depuis_prise = 0.0
 
 
 # Appelée par un joueur pour tirer ou passer : le ballon part dans la direction donnée.

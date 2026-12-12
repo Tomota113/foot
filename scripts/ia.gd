@@ -129,11 +129,14 @@ static func meilleur_receveur(j: Joueur) -> Joueur:
 
 
 static func _ligne_de_passe_libre(de: Joueur, vers: Joueur) -> bool:
+	# La trajectoire commence un peu devant le passeur : un adversaire collé derrière lui
+	# ne bloque pas la passe.
+	var depart := de.position.move_toward(vers.position, Joueur.RAYON * 2.0)
 	for autre: Joueur in de.get_tree().get_nodes_in_group("joueurs"):
 		if autre.equipe == de.equipe:
 			continue
 		# Point de la trajectoire le plus proche de l'adversaire
-		var point := Geometry2D.get_closest_point_to_segment(autre.position, de.position, vers.position)
+		var point := Geometry2D.get_closest_point_to_segment(autre.position, depart, vers.position)
 		if autre.position.distance_to(point) < ECART_LIGNE_DE_PASSE:
 			return false
 	return true
@@ -179,8 +182,9 @@ static func _gardien(j: Joueur, delta: float) -> Vector2:
 		return Vector2.ZERO
 	j.temps_reflexion = DELAI_RELANCE_GARDIEN
 
-	# Ballon libre tout près de son but : il sort le chercher.
-	if ballon.porteur == null and ballon.position.distance_to(mon_but) < DISTANCE_SORTIE_GARDIEN:
+	# Ballon libre et lent tout près de son but : il sort le chercher (un tir, lui, s'anticipe).
+	if ballon.porteur == null and ballon.velocity.length() <= Ballon.VITESSE_MAX_CONTROLE \
+			and ballon.position.distance_to(mon_but) < DISTANCE_SORTIE_GARDIEN:
 		return _aller_vers(j, ballon.position)
 
 	# Sinon il se place 1,2 m devant sa ligne, entre le ballon et le centre du but.

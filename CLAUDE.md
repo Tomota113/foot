@@ -202,7 +202,7 @@ Physique du ballon maison (vitesse + frottement + rebond), pas de RigidBody2D.
   Tacles (`joueur.gd`, humain compris, automatiques) : à moins de 24 px du porteur adverse, toutes
   les 1 s, chance 25 % + (défense − vitesse du porteur)/150 (5 à 70 %) ; porteur protégé 0,5 s
   après une prise ; le taclé ne peut pas retacler tout de suite. Le gardien n'est pas taclable.
-  Arrêts (`ballon.gd`) : un seul essai par gardien et par tir, chance 95 % − (vitesse − (400 +
+  Arrêts (`ballon.gd`) : un seul essai par gardien et par tir, chance 95 % − (vitesse − (350 +
   3 × stat_gardien))/400 (15 à 95 %), portée +12 px. Nouvelles stats : `stat_defense`,
   `stat_gardien` (GB à 75 en attendant le JSON). `main.gd` : `humain_joue` (false = IA contre IA),
   le contrôle ne passe jamais au gardien, et **l'équipe traitée en premier alterne à chaque image**
@@ -210,6 +210,9 @@ Physique du ballon maison (vitesse + frottement + rebond), pas de RigidBody2D.
   plus de matchs.
   Banc d'essai : match IA contre IA de 6 min simulé en 2 s (`godot4 --headless --fixed-fps 60`).
   Résultat : ~2 à 3 buts par match, ~30 tirs, possession équilibrée, équité vérifiée en miroir.
+  Relecture 5b + 6 (agy) : 3 🟠 corrigés — `Ballon.changer_porteur()` démarre la protection au moment
+  du tacle ; le gardien ne « sort » pas sur un tir (il l'anticipe) ; une ligne de passe part 20 px
+  devant le passeur (un presseur derrière lui ne bloque plus toutes les passes).
 
 ## Couches de collision (physique 2D)
 - Couche 1 = murs (StaticBody2D du terrain, valeur par défaut).

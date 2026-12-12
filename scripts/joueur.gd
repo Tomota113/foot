@@ -108,7 +108,7 @@ func _tenter_tacle(delta: float) -> void:
 	delai_tacle = DELAI_ENTRE_TACLES
 	var chance := clampf(0.25 + (stat_defense - porteur.stat_vitesse) / 150.0, 0.05, 0.7)
 	if randf() < chance:
-		ballon.porteur = self
+		ballon.changer_porteur(self)
 		porteur.delai_tacle = DELAI_ENTRE_TACLES  # le joueur taclé ne peut pas retacler tout de suite
 
 
