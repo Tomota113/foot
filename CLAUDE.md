@@ -92,11 +92,11 @@ docs/           direction visuelle et image de référence → Claude
   l'outil d'usage avant chaque gros morceau).
 - Prompts d'agy prêts dans `docs/prompts_agy/` (lancer avec
   `agy -p "$(cat docs/prompts_agy/<fichier>)" --mode auto --print-timeout 0` en arrière-plan).
-- Fait : sprites 3/4 des joueurs, gardiens et fond du stade (agy, 12/12 vers 5h) puis intégrés.
-- Suite prévue à l'origine (relais strict) : agy relit 5b + 6 (`relecture_5b_6.txt`) → Claude corrige 🔴/🟠 →
-  Claude fait l'étape 7 (buts, score affiché, engagement, chrono 2×3 min, mi-temps, fin) → agy
-  sprites 3/4 (`sprites_3-4_suite.txt`) quand le quota Nano Banana est revenu (bloqué le 12/12
-  vers 00h45, ~4 h) → Claude intègre les sprites → étape 8 (stats et couleurs du JSON) → bilan.
+- Bilan de la nuit (tout commité « à tester », relu par agy, 🔴/🟠 corrigés) : étapes 6, 7, 8, menu,
+  sons, buts et sprites 3/4 d'agy (joueurs, gardiens, stade), tacle glissé, tir chargé, buteurs et
+  statistiques de fin de match, pause, difficulté, secousse au but (seule nouveauté pas encore relue).
+- Prochaine étape : l'utilisateur joue et donne son avis ; selon son retour, réglages du gameplay
+  ou suite (touches et corners, ballon en l'air / lob, modes de saison de la vision long terme).
 
 ## Conventions
 - Fichiers et dossiers en `snake_case` (`ball.gd`, `main.tscn`), un script par scène en général.
