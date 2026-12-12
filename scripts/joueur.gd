@@ -27,6 +27,8 @@ const TEXTURE_OMBRE := preload("res://assets/sprites/ombre_joueur.png")
 const COULEUR_CHEVEUX := Color("1c1410")
 const COULEUR_CHAUSSURES := Color("15151a")
 const DUREE_FRAPPE := 0.24  # durée de l'animation de frappe (passe ou tir)
+const DUREE_CHARGE_TIR := 0.5  # temps pour charger un tir à fond en gardant C enfoncé
+const FORCE_TIR_MIN := 0.6  # un tir non chargé part à 60 % de la puissance maximale
 const DUREE_PLONGEON := 0.45  # durée de l'animation de plongeon du gardien (sur un arrêt)
 const ART := 2.0  # 1 pixel d'art = 2 pixels du monde
 
@@ -61,6 +63,7 @@ var au_sol := 0.0  # temps restant au sol après une glissade (on ne bouge pas)
 var variante_corps := randi() % 3  # 0, 1 ou 2 : teinte de peau et coiffure (joueur_corps_1 à 3)
 var temps_anim := 0.0  # horloge des animations
 var frappe := 0.0  # temps restant de l'animation de frappe
+var charge_tir := -1.0  # 0 à 1 pendant qu'on charge un tir (C enfoncé), -1 sinon
 var plongeon := 0.0  # temps restant de l'animation de plongeon (gardien)
 var cote_plongeon := 1.0  # +1 = plongeon vers la droite de l'écran, -1 = vers la gauche
 
@@ -104,12 +107,20 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	queue_redraw()  # redemande un appel à _draw() pour mettre le dessin à jour
 
-	# is_action_just_pressed : vrai seulement au moment où la touche est enfoncée.
+	# is_action_just_pressed : vrai seulement au moment où la touche est enfoncée ;
+	# is_action_pressed : vrai tant qu'elle reste enfoncée.
 	if est_controle and a_le_ballon():
 		if Input.is_action_just_pressed("tirer"):
-			tirer()
+			charge_tir = 0.0  # on commence à charger le tir
+		elif charge_tir >= 0.0:
+			charge_tir = minf(charge_tir + delta / DUREE_CHARGE_TIR, 1.0)
+			# Le tir part quand on relâche C, ou tout seul quand la jauge est pleine.
+			if not Input.is_action_pressed("tirer") or charge_tir >= 1.0:
+				tirer(lerpf(FORCE_TIR_MIN, 1.0, charge_tir))
 		elif Input.is_action_just_pressed("passer"):
 			passer()
+	else:
+		charge_tir = -1.0  # ballon perdu : le tir en préparation est annulé
 
 	_tenter_tacle(delta)
 
@@ -182,9 +193,11 @@ func _glisser(delta: float) -> void:
 
 
 # Tir dans la direction où regarde le joueur.
-func tirer() -> void:
-	# Puissance selon la stat : 1 → 454 px/s (16 m/s), 99 → 846 px/s (30 m/s).
-	var puissance := 450.0 + 4.0 * stat_tir
+# force : de FORCE_TIR_MIN à 1 (tir chargé à fond ; l'IA tire toujours à fond).
+func tirer(force: float = 1.0) -> void:
+	charge_tir = -1.0
+	# Puissance maximale selon la stat : 1 → 454 px/s (16 m/s), 99 → 846 px/s (30 m/s).
+	var puissance := (450.0 + 4.0 * stat_tir) * force
 	# Imprécision : petit écart d'angle au hasard, de 12° (stat 1) à 2° (stat 99).
 	var ecart_max := deg_to_rad(lerpf(12.0, 2.0, stat_tir / 99.0))
 	var direction := orientation.rotated(randf_range(-ecart_max, ecart_max))
@@ -250,6 +263,14 @@ func _draw() -> void:
 		_dessiner_silhouette()
 	else:
 		_dessiner_sprite(sprites)
+	if charge_tir >= 0.0:
+		_dessiner_jauge_tir()
+
+
+# Jauge au-dessus de la tête pendant qu'on charge un tir : du jaune (faible) au rouge (à fond).
+func _dessiner_jauge_tir() -> void:
+	draw_rect(Rect2(-14, -58, 28, 6), Color.BLACK)
+	draw_rect(Rect2(-13, -57, 26 * charge_tir, 4), Color("f2c230").lerp(Color("e63a2e"), charge_tir))
 
 
 # Charge (une seule fois) les calques « prefixe »_corps_1..3, _maillot et _short.

@@ -126,7 +126,8 @@ docs/           direction visuelle et image de référence → Claude
 - Passage au foot à 11 après le prototype futsal.
 
 ## Phase 1 : prototype de match futsal 5 contre 5
-Touches : flèches = bouger, **X** = passer (sans le ballon : tacle glissé), **C** = tirer,
+Touches : flèches = bouger, **X** = passer (sans le ballon : tacle glissé), **C** = tirer (garder
+enfoncé pour charger),
 **Espace** = changer de joueur ;
 menu : flèches + Entrée ; fin de match : Entrée = revanche, Échap = menu.
 Le ballon rebondit sur les bords (pas de touches ni de corners pour l'instant).
@@ -278,6 +279,11 @@ Physique du ballon maison (vitesse + frottement + rebond), pas de RigidBody2D.
   vitesse de pointe), prise du ballon si on passe à moins de 36 px du porteur avec +25 % de chance,
   puis 0,45 s au sol (on ne bouge plus). Le joueur est dessiné couché (`draw_set_transform`).
   Le tacle automatique reste actif pour tout le monde. Essai : ~45 % de réussite à portée.
+
+- **Tir chargé** (`joueur.gd`) : C enfoncé remplit `charge_tir` de 0 à 1 en 0,5 s (jauge jaune → rouge
+  au-dessus de la tête) ; le tir part au relâchement ou quand la jauge est pleine, à
+  `lerpf(FORCE_TIR_MIN = 0.6, 1, charge)` × la puissance maximale. `tirer(force = 1.0)` : l'IA tire à fond.
+  Charge annulée si on perd le ballon.
 
 ## Couches de collision (physique 2D)
 - Couche 1 = murs (StaticBody2D du terrain, valeur par défaut).
