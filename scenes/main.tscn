@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bfg71das2m1d3" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/terrain.tscn" id="2_terrain"]
+[ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="3_joueur"]
 
 [node name="Main" type="Node2D" unique_id=1820947062]
 script = ExtResource("1_main")
@@ -9,3 +10,7 @@ script = ExtResource("1_main")
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1658449304]
 
 [node name="Terrain" parent="." unique_id=1155430634 instance=ExtResource("2_terrain")]
+
+[node name="Joueur" parent="." instance=ExtResource("3_joueur")]
+position = Vector2(-120, 0)
+est_controle = true

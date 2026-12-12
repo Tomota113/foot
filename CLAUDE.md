@@ -35,6 +35,12 @@ AGY.md          rôle permanent d'agy → Claude
   il écrit seulement dans `reviews/`, `assets/`, `data/`, `tools/`. Il ne commite pas.
 - Claude ne modifie pas `reviews/`, `assets/`, `data/`, `tools/` sans demander à l'utilisateur.
   Exception : `data/README.md` (format des données), écrit par Claude.
+- **Chacun son tour (relais strict)** : un seul agent travaille à la fois. Tant qu'agy n'a pas
+  fini sa mission, Claude n'envoie **aucun nouveau prompt agy**. Quand l'utilisateur dit
+  qu'agy a fini, Claude vérifie son résultat, fait sa propre partie, puis seulement donne le
+  prompt suivant d'agy. Un seul prompt agy à la fois.
+- Quand l'utilisateur dort, Claude pilote agy lui-même avec la ligne de commande `agy`
+  (`agy -p "<prompt>"` depuis le dossier du projet), en gardant le même relais.
 - Quand il y a du travail pour agy, Claude termine sa réponse par un bloc
   **« 👉 PROMPT POUR AGY »** prêt à copier, qui commence toujours par « Lis CLAUDE.md et AGY.md ».
 - À la fin de chaque étape validée (après le commit) : prompt de relecture
@@ -44,11 +50,27 @@ AGY.md          rôle permanent d'agy → Claude
 - Commits : Claude ne commite que ses propres fichiers (`git add` ciblé, jamais `git add -A`
   quand agy a du travail en cours). Le travail d'agy est commité à part, une fois validé.
 
-### Missions d'agy en cours
-- Mission 3 (données) : ligue fictive de 8 équipes × 8 joueurs → `data/ligue_<id>.json`
-  + `tools/valider_donnees.py`. Demandée pendant l'étape 2.
-- Mission 2 (assets) : joueur 24×24 en 3 calques (corps, maillot, short) + ballon 8×8.
-  Demandée pendant l'étape 2. Disposition exacte : voir le prompt, puis `assets/README.md`.
+### Piloter agy en ligne de commande
+- Commande : `agy -p "<prompt>" --mode auto --print-timeout 0` lancée depuis la racine du projet
+  (mode auto validé par l'utilisateur le 12/12/2026 : agy écrit et lance ses commandes seul).
+- Nano Banana est accessible via le sous-agent `image-generator` d'agy, mais soumis à un quota
+  (erreur 429 `RESOURCE_EXHAUSTED`). Si le quota est épuisé : faire faire à agy le travail sans
+  génération (Pillow, données) et reporter la génération.
+- Après chaque mission d'agy : `git status` + vérification (validateur, aperçu des sprites)
+  avant de commiter son travail dans un commit séparé.
+
+### État du travail d'agy
+- Mission 2, premier lot (12/12) : sprites vus de dessus, **une seule orientation (vers +X)**,
+  à faire pivoter avec `rotation = direction.angle()` ; idle 2 frames, run 4 frames de 24×24,
+  une ligne par fichier. Couleurs d'équipe intégrées (rouge, bleu, gardien jaune) : il manque un
+  calque de maillot en niveaux de gris pour colorer selon l'équipe. Ballon en 12×12 (4 frames).
+  `pitch.png` et `goal_*.png` existent mais le terrain reste dessiné en code pour l'instant.
+  Claude accepte ce choix « rotation » (plus simple que 3 orientations en vue de dessus).
+- Mission 3 (données) : **pas faite** au premier passage, relancée la nuit du 12/12.
+
+### Nuit du 12/12 (utilisateur absent)
+- Autorisé : piloter agy, coder les étapes 4 et 5 avec tests headless, commiter chaque étape
+  avec la mention « à tester » ; l'utilisateur teste tout au réveil.
 
 ## Conventions
 - Fichiers et dossiers en `snake_case` (`ball.gd`, `main.tscn`), un script par scène en général.
@@ -74,7 +96,7 @@ Physique du ballon maison (vitesse + frottement + rebond), pas de RigidBody2D.
 |---|---|---|
 | 1 | Mise en place du projet (dossiers, .gitignore, CLAUDE.md, scène vide) | ✅ validé |
 | 2 | Terrain futsal 40×20 m, lignes, buts, murs | ✅ validé |
-| 3 | Joueur contrôlé au clavier | à faire |
+| 3 | Joueur contrôlé au clavier | ✅ fait, en attente de test |
 | 4 | Ballon : frottement, rebonds, conduite, tir | à faire |
 | 5 | Équipes 5v5 (losange 1-2-1 + gardien), passe, changement de joueur | à faire |
 | 6 | IA de base (zones, pressing, porteur, gardien) | à faire |
@@ -89,6 +111,20 @@ Physique du ballon maison (vitesse + frottement + rebond), pas de RigidBody2D.
   Murs invisibles créés en code (`StaticBody2D` « Murs ») : bords + côtés et fond des filets,
   ouvertures des buts libres. `main.tscn` = Camera2D (centrée en 0,0) + Terrain ; le Label de
   test est supprimé.
+- **Étape 3** : actions clavier dans `project.godot` (section `[input]`, touches *physiques* :
+  `gauche`, `droite`, `haut`, `bas`, `passer` = X, `tirer` = C, `changer_joueur` = Espace).
+  `scenes/joueur.tscn` + `scripts/joueur.gd` (`class_name Joueur`) : `CharacterBody2D` en
+  `motion_mode` flottant (vue de dessus), cercle de collision de rayon 10. Accélération/freinage
+  avec `move_toward`, `move_and_slide()`. `@export` : `couleur_maillot`, `est_controle`,
+  `stat_vitesse` (1-99 → vitesse max 140 + 1,4 × stat px/s, soit 5 à 10 m/s).
+  Dessin : ombre, rond, point d'orientation, anneau jaune si contrôlé.
+  Un joueur contrôlé est placé dans `main.tscn` en (-120, 0). Il peut entrer dans les buts.
+
+## Tester sans fenêtre (Claude)
+- Scripts de test temporaires (`extends SceneTree`, lancés avec `godot4 --headless --path . -s <script>`)
+  rangés dans le scratchpad, pas dans le projet. Simuler les touches avec `Input.action_press()`.
+- Si l'éditeur est ouvert, le cache des `class_name` peut ne pas être à jour en ligne de commande :
+  dans ces scripts de test, ne pas typer avec les `class_name` du projet.
 
 ## Repères du terrain (constantes de `Terrain`, en pixels)
 - Échelle : `Terrain.PX_PAR_METRE` = 28 px pour 1 m. Centre du terrain = (0, 0), y vers le bas.
