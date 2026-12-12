@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c4moo1kkr5naa"
-path="res://.godot/imported/goalkeeper_body_idle.png-4036956b510d6c8bb1bf20dcb76552fd.ctex"
+uid="uid://d0gf27m62qgrg"
+path="res://.godot/imported/ombre_joueur.png-b8a04a2e0105757294807e84fd3230a8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/goalkeeper_body_idle.png"
-dest_files=["res://.godot/imported/goalkeeper_body_idle.png-4036956b510d6c8bb1bf20dcb76552fd.ctex"]
+source_file="res://assets/sprites/ombre_joueur.png"
+dest_files=["res://.godot/imported/ombre_joueur.png-b8a04a2e0105757294807e84fd3230a8.ctex"]
 
 [params]
 

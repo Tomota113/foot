@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bnlacs6dij47a"
-path="res://.godot/imported/goalkeeper_kit_idle.png-29ddb0f06df2b95673e6a362d109314c.ctex"
+uid="uid://bk11xvlr6tfq1"
+path="res://.godot/imported/ombre_ballon.png-4c19bbe8d3307240c81f4c0f0c6b56f7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/goalkeeper_kit_idle.png"
-dest_files=["res://.godot/imported/goalkeeper_kit_idle.png-29ddb0f06df2b95673e6a362d109314c.ctex"]
+source_file="res://assets/sprites/ombre_ballon.png"
+dest_files=["res://.godot/imported/ombre_ballon.png-4c19bbe8d3307240c81f4c0f0c6b56f7.ctex"]
 
 [params]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cxxy15t1ddebg"
-path="res://.godot/imported/player_blue_run.png-16f6bfe94f74a9db5db1f1e0c5c07fb3.ctex"
+uid="uid://d4byehkl862ip"
+path="res://.godot/imported/ballon.png-4a398d8ee94c091950f9deec7997b204.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/player_blue_run.png"
-dest_files=["res://.godot/imported/player_blue_run.png-16f6bfe94f74a9db5db1f1e0c5c07fb3.ctex"]
+source_file="res://assets/sprites/ballon.png"
+dest_files=["res://.godot/imported/ballon.png-4a398d8ee94c091950f9deec7997b204.ctex"]
 
 [params]
 
