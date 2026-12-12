@@ -1,0 +1,744 @@
+{
+  "format_version": 1,
+  "id": "zemoria",
+  "nom": "Ligue Nationale de Zémoria",
+  "pays": "Zémoria",
+  "equipes": [
+    {
+      "id": "as_kombala",
+      "nom": "AS Kombala",
+      "abreviation": "KOM",
+      "ville": "Kombala",
+      "couleurs": {
+        "principale": "#C8102E",
+        "secondaire": "#FFFFFF"
+      },
+      "joueurs": [
+        {
+          "id": "as_kombala_01",
+          "prenom": "Bakary",
+          "nom": "Sankolo",
+          "numero": 1,
+          "poste": "GB",
+          "age": 28,
+          "titulaire": true,
+          "stats": { "vitesse": 54, "passe": 56, "tir": 34, "defense": 52, "gardien": 83 }
+        },
+        {
+          "id": "as_kombala_02",
+          "prenom": "Idriss",
+          "nom": "Moktali",
+          "numero": 16,
+          "poste": "GB",
+          "age": 22,
+          "titulaire": false,
+          "stats": { "vitesse": 48, "passe": 49, "tir": 28, "defense": 44, "gardien": 73 }
+        },
+        {
+          "id": "as_kombala_03",
+          "prenom": "Chérif",
+          "nom": "Bambaraou",
+          "numero": 4,
+          "poste": "FIX",
+          "age": 29,
+          "titulaire": true,
+          "stats": { "vitesse": 76, "passe": 80, "tir": 68, "defense": 88, "gardien": 14 }
+        },
+        {
+          "id": "as_kombala_04",
+          "prenom": "Tarek",
+          "nom": "Zouhairi",
+          "numero": 14,
+          "poste": "FIX",
+          "age": 24,
+          "titulaire": false,
+          "stats": { "vitesse": 70, "passe": 72, "tir": 60, "defense": 79, "gardien": 12 }
+        },
+        {
+          "id": "as_kombala_05",
+          "prenom": "Moussa",
+          "nom": "Kambiré",
+          "numero": 7,
+          "poste": "ALA",
+          "age": 25,
+          "titulaire": true,
+          "stats": { "vitesse": 87, "passe": 84, "tir": 78, "defense": 73, "gardien": 11 }
+        },
+        {
+          "id": "as_kombala_06",
+          "prenom": "Nabil",
+          "nom": "Benaliou",
+          "numero": 10,
+          "poste": "ALA",
+          "age": 26,
+          "titulaire": true,
+          "stats": { "vitesse": 84, "passe": 86, "tir": 77, "defense": 71, "gardien": 9 }
+        },
+        {
+          "id": "as_kombala_07",
+          "prenom": "Thabo",
+          "nom": "Mohlomi",
+          "numero": 9,
+          "poste": "PIV",
+          "age": 27,
+          "titulaire": true,
+          "stats": { "vitesse": 79, "passe": 77, "tir": 89, "defense": 67, "gardien": 16 }
+        },
+        {
+          "id": "as_kombala_08",
+          "prenom": "Kofi",
+          "nom": "Bontempi",
+          "numero": 19,
+          "poste": "PIV",
+          "age": 21,
+          "titulaire": false,
+          "stats": { "vitesse": 74, "passe": 69, "tir": 80, "defense": 59, "gardien": 10 }
+        }
+      ]
+    },
+    {
+      "id": "etoile_tadoura",
+      "nom": "Étoile de Tadoura",
+      "abreviation": "TAD",
+      "ville": "Tadoura",
+      "couleurs": {
+        "principale": "#0047AB",
+        "secondaire": "#FFD700"
+      },
+      "joueurs": [
+        {
+          "id": "etoile_tadoura_01",
+          "prenom": "Yassine",
+          "nom": "Khalfouni",
+          "numero": 1,
+          "poste": "GB",
+          "age": 30,
+          "titulaire": true,
+          "stats": { "vitesse": 50, "passe": 54, "tir": 31, "defense": 49, "gardien": 79 }
+        },
+        {
+          "id": "etoile_tadoura_02",
+          "prenom": "Samuel",
+          "nom": "Bikoko",
+          "numero": 23,
+          "poste": "GB",
+          "age": 20,
+          "titulaire": false,
+          "stats": { "vitesse": 46, "passe": 45, "tir": 26, "defense": 42, "gardien": 69 }
+        },
+        {
+          "id": "etoile_tadoura_03",
+          "prenom": "Fodé",
+          "nom": "Kouyatéba",
+          "numero": 5,
+          "poste": "FIX",
+          "age": 28,
+          "titulaire": true,
+          "stats": { "vitesse": 73, "passe": 76, "tir": 63, "defense": 84, "gardien": 15 }
+        },
+        {
+          "id": "etoile_tadoura_04",
+          "prenom": "Benoît",
+          "nom": "Kifouani",
+          "numero": 15,
+          "poste": "FIX",
+          "age": 25,
+          "titulaire": false,
+          "stats": { "vitesse": 67, "passe": 69, "tir": 57, "defense": 75, "gardien": 11 }
+        },
+        {
+          "id": "etoile_tadoura_05",
+          "prenom": "Lamine",
+          "nom": "Sagnafou",
+          "numero": 8,
+          "poste": "ALA",
+          "age": 24,
+          "titulaire": true,
+          "stats": { "vitesse": 83, "passe": 80, "tir": 73, "defense": 69, "gardien": 8 }
+        },
+        {
+          "id": "etoile_tadoura_06",
+          "prenom": "Amani",
+          "nom": "Mwambinga",
+          "numero": 11,
+          "poste": "ALA",
+          "age": 23,
+          "titulaire": true,
+          "stats": { "vitesse": 81, "passe": 82, "tir": 74, "defense": 67, "gardien": 13 }
+        },
+        {
+          "id": "etoile_tadoura_07",
+          "prenom": "Oumar",
+          "nom": "Dialloko",
+          "numero": 9,
+          "poste": "PIV",
+          "age": 26,
+          "titulaire": true,
+          "stats": { "vitesse": 75, "passe": 73, "tir": 85, "defense": 63, "gardien": 12 }
+        },
+        {
+          "id": "etoile_tadoura_08",
+          "prenom": "Jérémie",
+          "nom": "Tshibamba",
+          "numero": 20,
+          "poste": "PIV",
+          "age": 22,
+          "titulaire": false,
+          "stats": { "vitesse": 70, "passe": 66, "tir": 76, "defense": 55, "gardien": 9 }
+        }
+      ]
+    },
+    {
+      "id": "dynamo_nkoro",
+      "nom": "Dynamo N'Koro",
+      "abreviation": "NKO",
+      "ville": "N'Koro",
+      "couleurs": {
+        "principale": "#007A3D",
+        "secondaire": "#F5F5F5"
+      },
+      "joueurs": [
+        {
+          "id": "dynamo_nkoro_01",
+          "prenom": "Kévin",
+          "nom": "Nzolani",
+          "numero": 1,
+          "poste": "GB",
+          "age": 27,
+          "titulaire": true,
+          "stats": { "vitesse": 49, "passe": 51, "tir": 29, "defense": 46, "gardien": 75 }
+        },
+        {
+          "id": "dynamo_nkoro_02",
+          "prenom": "Salif",
+          "nom": "Ouédraogou",
+          "numero": 12,
+          "poste": "GB",
+          "age": 21,
+          "titulaire": false,
+          "stats": { "vitesse": 44, "passe": 43, "tir": 24, "defense": 40, "gardien": 66 }
+        },
+        {
+          "id": "dynamo_nkoro_03",
+          "prenom": "Hicham",
+          "nom": "Berradou",
+          "numero": 4,
+          "poste": "FIX",
+          "age": 31,
+          "titulaire": true,
+          "stats": { "vitesse": 68, "passe": 72, "tir": 60, "defense": 81, "gardien": 17 }
+        },
+        {
+          "id": "dynamo_nkoro_04",
+          "prenom": "Cédric",
+          "nom": "Ndongala",
+          "numero": 13,
+          "poste": "FIX",
+          "age": 23,
+          "titulaire": false,
+          "stats": { "vitesse": 64, "passe": 65, "tir": 54, "defense": 72, "gardien": 10 }
+        },
+        {
+          "id": "dynamo_nkoro_05",
+          "prenom": "Kwame",
+          "nom": "Oforikwa",
+          "numero": 7,
+          "poste": "ALA",
+          "age": 25,
+          "titulaire": true,
+          "stats": { "vitesse": 79, "passe": 77, "tir": 69, "defense": 65, "gardien": 12 }
+        },
+        {
+          "id": "dynamo_nkoro_06",
+          "prenom": "Tariq",
+          "nom": "Kaddourane",
+          "numero": 17,
+          "poste": "ALA",
+          "age": 22,
+          "titulaire": true,
+          "stats": { "vitesse": 77, "passe": 78, "tir": 68, "defense": 64, "gardien": 7 }
+        },
+        {
+          "id": "dynamo_nkoro_07",
+          "prenom": "Elias",
+          "nom": "Berhanou",
+          "numero": 9,
+          "poste": "PIV",
+          "age": 28,
+          "titulaire": true,
+          "stats": { "vitesse": 71, "passe": 69, "tir": 81, "defense": 59, "gardien": 14 }
+        },
+        {
+          "id": "dynamo_nkoro_08",
+          "prenom": "Davy",
+          "nom": "Nguessani",
+          "numero": 21,
+          "poste": "PIV",
+          "age": 19,
+          "titulaire": false,
+          "stats": { "vitesse": 67, "passe": 62, "tir": 73, "defense": 51, "gardien": 11 }
+        }
+      ]
+    },
+    {
+      "id": "olympique_belindi",
+      "nom": "Olympique Bélindi",
+      "abreviation": "BEL",
+      "ville": "Bélindi",
+      "couleurs": {
+        "principale": "#FF6B00",
+        "secondaire": "#1A1A1A"
+      },
+      "joueurs": [
+        {
+          "id": "olympique_belindi_01",
+          "prenom": "Arsène",
+          "nom": "Lokossa",
+          "numero": 1,
+          "poste": "GB",
+          "age": 29,
+          "titulaire": true,
+          "stats": { "vitesse": 46, "passe": 49, "tir": 27, "defense": 45, "gardien": 71 }
+        },
+        {
+          "id": "olympique_belindi_02",
+          "prenom": "Anis",
+          "nom": "Khelifati",
+          "numero": 22,
+          "poste": "GB",
+          "age": 24,
+          "titulaire": false,
+          "stats": { "vitesse": 41, "passe": 42, "tir": 22, "defense": 38, "gardien": 64 }
+        },
+        {
+          "id": "olympique_belindi_03",
+          "prenom": "Modibo",
+          "nom": "Keïtanou",
+          "numero": 3,
+          "poste": "FIX",
+          "age": 27,
+          "titulaire": true,
+          "stats": { "vitesse": 65, "passe": 68, "tir": 56, "defense": 77, "gardien": 13 }
+        },
+        {
+          "id": "olympique_belindi_04",
+          "prenom": "Sébastien",
+          "nom": "Okouma",
+          "numero": 14,
+          "poste": "FIX",
+          "age": 21,
+          "titulaire": false,
+          "stats": { "vitesse": 60, "passe": 61, "tir": 50, "defense": 69, "gardien": 9 }
+        },
+        {
+          "id": "olympique_belindi_05",
+          "prenom": "Youssouf",
+          "nom": "Bambélé",
+          "numero": 6,
+          "poste": "ALA",
+          "age": 24,
+          "titulaire": true,
+          "stats": { "vitesse": 76, "passe": 73, "tir": 65, "defense": 61, "gardien": 10 }
+        },
+        {
+          "id": "olympique_belindi_06",
+          "prenom": "Chinedu",
+          "nom": "Okpara",
+          "numero": 11,
+          "poste": "ALA",
+          "age": 26,
+          "titulaire": true,
+          "stats": { "vitesse": 74, "passe": 75, "tir": 66, "defense": 60, "gardien": 15 }
+        },
+        {
+          "id": "olympique_belindi_07",
+          "prenom": "Abdel",
+          "nom": "Krimou",
+          "numero": 9,
+          "poste": "PIV",
+          "age": 25,
+          "titulaire": true,
+          "stats": { "vitesse": 68, "passe": 65, "tir": 77, "defense": 55, "gardien": 8 }
+        },
+        {
+          "id": "olympique_belindi_08",
+          "prenom": "Tinashe",
+          "nom": "Moyozi",
+          "numero": 18,
+          "poste": "PIV",
+          "age": 20,
+          "titulaire": false,
+          "stats": { "vitesse": 64, "passe": 59, "tir": 70, "defense": 48, "gardien": 12 }
+        }
+      ]
+    },
+    {
+      "id": "racing_sovanga",
+      "nom": "Racing Sovanga",
+      "abreviation": "SOV",
+      "ville": "Sovanga",
+      "couleurs": {
+        "principale": "#6A1B9A",
+        "secondaire": "#FFEB3B"
+      },
+      "joueurs": [
+        {
+          "id": "racing_sovanga_01",
+          "prenom": "Issa",
+          "nom": "Togorou",
+          "numero": 1,
+          "poste": "GB",
+          "age": 32,
+          "titulaire": true,
+          "stats": { "vitesse": 43, "passe": 47, "tir": 25, "defense": 43, "gardien": 68 }
+        },
+        {
+          "id": "racing_sovanga_02",
+          "prenom": "Nuno",
+          "nom": "Mendeson",
+          "numero": 30,
+          "poste": "GB",
+          "age": 19,
+          "titulaire": false,
+          "stats": { "vitesse": 39, "passe": 40, "tir": 21, "defense": 37, "gardien": 61 }
+        },
+        {
+          "id": "racing_sovanga_03",
+          "prenom": "Gaston",
+          "nom": "Bikindou",
+          "numero": 4,
+          "poste": "FIX",
+          "age": 28,
+          "titulaire": true,
+          "stats": { "vitesse": 62, "passe": 65, "tir": 53, "defense": 74, "gardien": 11 }
+        },
+        {
+          "id": "racing_sovanga_04",
+          "prenom": "Riad",
+          "nom": "Belkacemi",
+          "numero": 2,
+          "poste": "FIX",
+          "age": 24,
+          "titulaire": false,
+          "stats": { "vitesse": 58, "passe": 59, "tir": 48, "defense": 67, "gardien": 14 }
+        },
+        {
+          "id": "racing_sovanga_05",
+          "prenom": "Sadio",
+          "nom": "Ndiayéba",
+          "numero": 7,
+          "poste": "ALA",
+          "age": 23,
+          "titulaire": true,
+          "stats": { "vitesse": 72, "passe": 70, "tir": 62, "defense": 58, "gardien": 9 }
+        },
+        {
+          "id": "racing_sovanga_06",
+          "prenom": "Kofi",
+          "nom": "Mensako",
+          "numero": 10,
+          "poste": "ALA",
+          "age": 27,
+          "titulaire": true,
+          "stats": { "vitesse": 70, "passe": 71, "tir": 63, "defense": 57, "gardien": 12 }
+        },
+        {
+          "id": "racing_sovanga_07",
+          "prenom": "Dawit",
+          "nom": "Bekelou",
+          "numero": 9,
+          "poste": "PIV",
+          "age": 26,
+          "titulaire": true,
+          "stats": { "vitesse": 65, "passe": 62, "tir": 74, "defense": 52, "gardien": 10 }
+        },
+        {
+          "id": "racing_sovanga_08",
+          "prenom": "Pape",
+          "nom": "Thiawou",
+          "numero": 25,
+          "poste": "PIV",
+          "age": 21,
+          "titulaire": false,
+          "stats": { "vitesse": 60, "passe": 56, "tir": 67, "defense": 46, "gardien": 16 }
+        }
+      ]
+    },
+    {
+      "id": "us_mareba",
+      "nom": "US Maréba",
+      "abreviation": "MAR",
+      "ville": "Maréba",
+      "couleurs": {
+        "principale": "#008B8B",
+        "secondaire": "#FFF8E7"
+      },
+      "joueurs": [
+        {
+          "id": "us_mareba_01",
+          "prenom": "Landry",
+          "nom": "Ekomba",
+          "numero": 1,
+          "poste": "GB",
+          "age": 26,
+          "titulaire": true,
+          "stats": { "vitesse": 42, "passe": 44, "tir": 24, "defense": 41, "gardien": 65 }
+        },
+        {
+          "id": "us_mareba_02",
+          "prenom": "Sami",
+          "nom": "Drissou",
+          "numero": 16,
+          "poste": "GB",
+          "age": 18,
+          "titulaire": false,
+          "stats": { "vitesse": 37, "passe": 38, "tir": 19, "defense": 35, "gardien": 60 }
+        },
+        {
+          "id": "us_mareba_03",
+          "prenom": "Kagiso",
+          "nom": "Phaladi",
+          "numero": 5,
+          "poste": "FIX",
+          "age": 29,
+          "titulaire": true,
+          "stats": { "vitesse": 59, "passe": 61, "tir": 50, "defense": 70, "gardien": 13 }
+        },
+        {
+          "id": "us_mareba_04",
+          "prenom": "Amadou",
+          "nom": "Konatéba",
+          "numero": 15,
+          "poste": "FIX",
+          "age": 22,
+          "titulaire": false,
+          "stats": { "vitesse": 55, "passe": 56, "tir": 45, "defense": 64, "gardien": 8 }
+        },
+        {
+          "id": "us_mareba_05",
+          "prenom": "Baraka",
+          "nom": "Mwambili",
+          "numero": 8,
+          "poste": "ALA",
+          "age": 25,
+          "titulaire": true,
+          "stats": { "vitesse": 69, "passe": 66, "tir": 58, "defense": 54, "gardien": 11 }
+        },
+        {
+          "id": "us_mareba_06",
+          "prenom": "Emeka",
+          "nom": "Nwosufo",
+          "numero": 11,
+          "poste": "ALA",
+          "age": 23,
+          "titulaire": true,
+          "stats": { "vitesse": 67, "passe": 68, "tir": 59, "defense": 53, "gardien": 14 }
+        },
+        {
+          "id": "us_mareba_07",
+          "prenom": "Mehdi",
+          "nom": "Saïdiya",
+          "numero": 9,
+          "poste": "PIV",
+          "age": 27,
+          "titulaire": true,
+          "stats": { "vitesse": 62, "passe": 59, "tir": 70, "defense": 49, "gardien": 7 }
+        },
+        {
+          "id": "us_mareba_08",
+          "prenom": "Joël",
+          "nom": "Kouaméni",
+          "numero": 19,
+          "poste": "PIV",
+          "age": 20,
+          "titulaire": false,
+          "stats": { "vitesse": 58, "passe": 53, "tir": 64, "defense": 43, "gardien": 12 }
+        }
+      ]
+    },
+    {
+      "id": "sporting_kassere",
+      "nom": "Sporting Kasséré",
+      "abreviation": "KAS",
+      "ville": "Kasséré",
+      "couleurs": {
+        "principale": "#F2C230",
+        "secondaire": "#1B263B"
+      },
+      "joueurs": [
+        {
+          "id": "sporting_kassere_01",
+          "prenom": "Mamadou",
+          "nom": "Cisséba",
+          "numero": 1,
+          "poste": "GB",
+          "age": 31,
+          "titulaire": true,
+          "stats": { "vitesse": 39, "passe": 41, "tir": 22, "defense": 38, "gardien": 63 }
+        },
+        {
+          "id": "sporting_kassere_02",
+          "prenom": "Tarek",
+          "nom": "Zermani",
+          "numero": 23,
+          "poste": "GB",
+          "age": 19,
+          "titulaire": false,
+          "stats": { "vitesse": 35, "passe": 36, "tir": 18, "defense": 33, "gardien": 60 }
+        },
+        {
+          "id": "sporting_kassere_03",
+          "prenom": "Clément",
+          "nom": "Ndayizé",
+          "numero": 4,
+          "poste": "FIX",
+          "age": 26,
+          "titulaire": true,
+          "stats": { "vitesse": 56, "passe": 58, "tir": 46, "defense": 66, "gardien": 10 }
+        },
+        {
+          "id": "sporting_kassere_04",
+          "prenom": "Souleymane",
+          "nom": "Kaborémi",
+          "numero": 13,
+          "poste": "FIX",
+          "age": 21,
+          "titulaire": false,
+          "stats": { "vitesse": 52, "passe": 53, "tir": 42, "defense": 60, "gardien": 15 }
+        },
+        {
+          "id": "sporting_kassere_05",
+          "prenom": "Kéba",
+          "nom": "Draméba",
+          "numero": 7,
+          "poste": "ALA",
+          "age": 22,
+          "titulaire": true,
+          "stats": { "vitesse": 65, "passe": 62, "tir": 54, "defense": 50, "gardien": 8 }
+        },
+        {
+          "id": "sporting_kassere_06",
+          "prenom": "Sipho",
+          "nom": "Ndlovuza",
+          "numero": 10,
+          "poste": "ALA",
+          "age": 24,
+          "titulaire": true,
+          "stats": { "vitesse": 63, "passe": 64, "tir": 55, "defense": 49, "gardien": 11 }
+        },
+        {
+          "id": "sporting_kassere_07",
+          "prenom": "Farid",
+          "nom": "Cherguini",
+          "numero": 9,
+          "poste": "PIV",
+          "age": 28,
+          "titulaire": true,
+          "stats": { "vitesse": 58, "passe": 55, "tir": 66, "defense": 45, "gardien": 13 }
+        },
+        {
+          "id": "sporting_kassere_08",
+          "prenom": "Brice",
+          "nom": "Ngandjou",
+          "numero": 20,
+          "poste": "PIV",
+          "age": 18,
+          "titulaire": false,
+          "stats": { "vitesse": 54, "passe": 50, "tir": 60, "defense": 40, "gardien": 9 }
+        }
+      ]
+    },
+    {
+      "id": "fc_dabouni",
+      "nom": "FC Dabouni",
+      "abreviation": "DAB",
+      "ville": "Dabouni",
+      "couleurs": {
+        "principale": "#2B2D42",
+        "secondaire": "#72EFDD"
+      },
+      "joueurs": [
+        {
+          "id": "fc_dabouni_01",
+          "prenom": "Adama",
+          "nom": "Traoréba",
+          "numero": 1,
+          "poste": "GB",
+          "age": 25,
+          "titulaire": true,
+          "stats": { "vitesse": 36, "passe": 38, "tir": 19, "defense": 35, "gardien": 61 }
+        },
+        {
+          "id": "fc_dabouni_02",
+          "prenom": "Kamel",
+          "nom": "Zianiou",
+          "numero": 12,
+          "poste": "GB",
+          "age": 17,
+          "titulaire": false,
+          "stats": { "vitesse": 32, "passe": 33, "tir": 16, "defense": 31, "gardien": 60 }
+        },
+        {
+          "id": "fc_dabouni_03",
+          "prenom": "Désiré",
+          "nom": "Koffiba",
+          "numero": 5,
+          "poste": "FIX",
+          "age": 27,
+          "titulaire": true,
+          "stats": { "vitesse": 52, "passe": 54, "tir": 43, "defense": 63, "gardien": 12 }
+        },
+        {
+          "id": "fc_dabouni_04",
+          "prenom": "Hamza",
+          "nom": "Belhajiri",
+          "numero": 14,
+          "poste": "FIX",
+          "age": 20,
+          "titulaire": false,
+          "stats": { "vitesse": 48, "passe": 49, "tir": 39, "defense": 57, "gardien": 7 }
+        },
+        {
+          "id": "fc_dabouni_05",
+          "prenom": "Tunde",
+          "nom": "Oladapora",
+          "numero": 7,
+          "poste": "ALA",
+          "age": 21,
+          "titulaire": true,
+          "stats": { "vitesse": 61, "passe": 59, "tir": 51, "defense": 47, "gardien": 10 }
+        },
+        {
+          "id": "fc_dabouni_06",
+          "prenom": "Juma",
+          "nom": "Bakariwa",
+          "numero": 11,
+          "poste": "ALA",
+          "age": 23,
+          "titulaire": true,
+          "stats": { "vitesse": 60, "passe": 60, "tir": 50, "defense": 46, "gardien": 14 }
+        },
+        {
+          "id": "fc_dabouni_07",
+          "prenom": "Yvan",
+          "nom": "Ngoyou",
+          "numero": 9,
+          "poste": "PIV",
+          "age": 24,
+          "titulaire": true,
+          "stats": { "vitesse": 55, "passe": 52, "tir": 62, "defense": 42, "gardien": 9 }
+        },
+        {
+          "id": "fc_dabouni_08",
+          "prenom": "Sefu",
+          "nom": "Kalimbara",
+          "numero": 27,
+          "poste": "PIV",
+          "age": 18,
+          "titulaire": false,
+          "stats": { "vitesse": 51, "passe": 47, "tir": 56, "defense": 38, "gardien": 11 }
+        }
+      ]
+    }
+  ]
+}
