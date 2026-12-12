@@ -1,0 +1,18 @@
+Lis CLAUDE.md et AGY.md. Deux missions, sans génération d'images. Rappels : n'écris que dans reviews/, assets/ et tools/ ; ne touche ni scripts/, ni scenes/, ni docs/, ni data/ ; aucun commit.
+
+MISSION A — relecture du commit c808ecd (menu d'avant-match, scripts/partie.gd, changement de joueur automatique) → reviews/etape-menu.md, format habituel : 🔴 bloquant / 🟠 important / 🟢 suggestion, avec fichier, ligne, scénario précis, correction. « Rien » si une catégorie est vide. N'invente pas de problème.
+
+MISSION B — bruitages rétro 8/16-bit, fabriqués par un script Python : tools/generer_sons.py, avec la bibliothèque standard uniquement (wave, struct, math, random ; pas de numpy). Le script écrit des .wav mono 16 bits 22050 Hz dans assets/sons/ :
+- passe.wav : petit « toc » de pied, sec (0,08 s)
+- tir.wav : frappe plus grave et plus forte (0,15 s)
+- rebond.wav : ballon contre la balustrade, bref et mat (0,06 s)
+- arret.wav : ballon capté par le gardien, « pouf » étouffé (0,12 s)
+- sifflet_court.wav : un coup de sifflet (trille légère, 0,4 s) — coup d'envoi
+- sifflet_long.wav : un coup long (0,9 s) — mi-temps / fin (le jeu le jouera 1 ou 3 fois)
+- but.wav : petit jingle joyeux montant (3-5 notes carrées, ~1 s)
+- foule_but.wav : clameur de foule (bruit filtré qui monte puis redescend, ~2 s)
+- foule_ambiance.wav : murmure de foule en boucle sans clic au raccord (fondu sur les bords ou boucle sur un nombre entier de périodes, ~4 s)
+- menu_deplacer.wav (0,05 s) et menu_valider.wav (0,15 s) : bips de menu
+Volumes homogènes (crête vers -3 dBFS, -12 dBFS pour l'ambiance), fondus d'entrée/sortie de quelques ms pour éviter les clics. Ajoute une section « Sons » à assets/README.md (fichier, durée, usage). Lance le script et vérifie que chaque fichier s'ouvre avec le module wave (durée, fréquence, nombre de canaux).
+
+À la fin : bilan de la relecture (nombre de points par catégorie, une phrase par 🔴/🟠), liste des sons avec leur durée.
