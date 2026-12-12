@@ -1,6 +1,6 @@
 extends Node2D
 # Scène principale = le match : crée les deux équipes et gère le joueur contrôlé au clavier.
-# Arbre : Camera2D, Terrain, Joueurs (les 10 joueurs, créés ici), Ballon.
+# Arbre : Camera2D, Terrain, Objets (tri par profondeur) → Joueurs (les 10, créés ici) et Ballon.
 
 const SCENE_JOUEUR := preload("res://scenes/joueur.tscn")
 const EQUIPE_HUMAINE := 0  # l'humain joue l'équipe de gauche
@@ -14,12 +14,15 @@ const FORMATION := [
 	{"poste": "ALA", "place": Vector2(-7.0, 6.0)},
 	{"poste": "PIV", "place": Vector2(-3.5, 0.0)},
 ]
-const COULEURS_EQUIPES := [Color("d23c3c"), Color("2f6fd6")]
-const COULEURS_GARDIENS := [Color("f2c230"), Color("ff8c1a")]
+# Couleurs provisoires (les vraies couleurs des clubs viendront du JSON à l'étape 8).
+const COULEURS_MAILLOTS := [Color("c8102e"), Color("0047ab")]
+const COULEURS_SHORTS := [Color("ffffff"), Color("ffd700")]
+const COULEURS_GARDIENS := [Color("f2c230"), Color("39d98a")]
+const COULEURS_PEAU := [Color("8d5524"), Color("5c3a1e"), Color("c68642"), Color("3d2314"), Color("a0662f")]
 
 # @onready : la variable est remplie juste avant _ready(), quand les nœuds enfants existent.
-@onready var ballon: Ballon = $Ballon
-@onready var conteneur_joueurs: Node2D = $Joueurs
+@onready var ballon: Ballon = $Objets/Ballon
+@onready var conteneur_joueurs: Node2D = $Objets/Joueurs
 
 var joueur_controle: Joueur = null
 
@@ -33,7 +36,8 @@ func _ready() -> void:
 
 
 func _creer_equipe(equipe: int) -> void:
-	for case in FORMATION:
+	for i in FORMATION.size():
+		var case: Dictionary = FORMATION[i]
 		# instantiate() crée une copie de la scène joueur.tscn, qu'on règle puis qu'on ajoute à l'arbre.
 		var joueur: Joueur = SCENE_JOUEUR.instantiate()
 		joueur.equipe = equipe
@@ -45,8 +49,11 @@ func _creer_equipe(equipe: int) -> void:
 		joueur.position = place
 		if joueur.poste == "GB":
 			joueur.couleur_maillot = COULEURS_GARDIENS[equipe]
+			joueur.couleur_short = Color("15151a")
 		else:
-			joueur.couleur_maillot = COULEURS_EQUIPES[equipe]
+			joueur.couleur_maillot = COULEURS_MAILLOTS[equipe]
+			joueur.couleur_short = COULEURS_SHORTS[equipe]
+		joueur.couleur_peau = COULEURS_PEAU[(i + equipe * 2) % COULEURS_PEAU.size()]
 		conteneur_joueurs.add_child(joueur)
 
 

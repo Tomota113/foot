@@ -1,10 +1,11 @@
 class_name Terrain
 extends Node2D
-# Terrain de futsal vu de dessus : dessin des lignes et des buts, plus des murs invisibles.
+# Terrain de futsal : dessin (fond, pelouse, buts) et murs invisibles.
 # Le centre du terrain est en (0, 0). L'axe x va vers la droite, l'axe y vers le BAS.
 # L'équipe de gauche défend le but en x négatif, celle de droite le but en x positif.
+# Affichage en 3/4 : la pelouse est vue de dessus, les buts sont dessinés « debout ».
 
-# Échelle : nombre de pixels pour 1 mètre.
+# Échelle : nombre de pixels du monde pour 1 mètre (1 pixel d'art = 2 pixels du monde).
 const PX_PAR_METRE := 28.0
 
 # Dimensions réelles du futsal (40 m × 20 m), converties en pixels.
@@ -22,87 +23,64 @@ const DISTANCE_DEUXIEME_PENALTY := 10.0 * PX_PAR_METRE
 # Murs épais pour qu'un ballon très rapide ne passe jamais au travers.
 const EPAISSEUR_MUR := 60.0
 
-# Apparence
-const EPAISSEUR_LIGNE := 3.0
-const NB_BANDES := 10  # bandes d'herbe claires/foncées
-const COULEUR_FOND := Color("1b2a1b")
-const COULEUR_HERBE_CLAIRE := Color("3f8f3f")
-const COULEUR_HERBE_FONCEE := Color("378037")
-const COULEUR_LIGNE := Color("f0f0e8")
-const COULEUR_FILET := Color(1, 1, 1, 0.2)
+# Pelouse dessinée par agy (560×280 px d'art, affichée ×2).
+const TEXTURE_PELOUSE := preload("res://assets/sprites/terrain.png")
+
+# Décor provisoire, en attendant le fond du stade d'agy (stade_fond.png).
+const COULEUR_CIEL := Color("f08c5a")
+const COULEUR_TRIBUNE := Color("8a7f74")
+const COULEUR_SABLE := Color("b98a5a")
+const COULEUR_PANNEAUX := Color("2b2d42")
+# Buts provisoires vus en 3/4 : la barre est dessinée au-dessus de la ligne de but.
+const HAUTEUR_BUT := 40.0  # hauteur apparente des poteaux (2 m, un peu écrasés par la vue 3/4)
+const COULEUR_POTEAU := Color("f4f1e6")
+const COULEUR_FILET := Color(1, 1, 1, 0.25)
 
 
 func _ready() -> void:
 	_creer_murs()
 
 
-# _draw() est appelée automatiquement par Godot pour dessiner le nœud.
+# _draw() est appelée par Godot pour dessiner le nœud. L'ordre compte : ce qui est dessiné
+# en dernier passe par-dessus.
 func _draw() -> void:
-	# Fond autour du terrain (plus grand que l'écran)
-	draw_rect(Rect2(-800, -450, 1600, 900), COULEUR_FOND)
-
-	# Bandes d'herbe
-	var largeur_bande := LONGUEUR / NB_BANDES
-	for i in NB_BANDES:
-		var couleur := COULEUR_HERBE_CLAIRE if i % 2 == 0 else COULEUR_HERBE_FONCEE
-		var x := -DEMI_LONGUEUR + i * largeur_bande
-		draw_rect(Rect2(x, -DEMI_LARGEUR, largeur_bande, LARGEUR), couleur)
-
-	# Lignes de touche et de but (rectangle non rempli)
-	draw_rect(Rect2(-DEMI_LONGUEUR, -DEMI_LARGEUR, LONGUEUR, LARGEUR), COULEUR_LIGNE, false, EPAISSEUR_LIGNE)
-
-	# Ligne médiane, rond central et point central
-	draw_line(Vector2(0, -DEMI_LARGEUR), Vector2(0, DEMI_LARGEUR), COULEUR_LIGNE, EPAISSEUR_LIGNE)
-	draw_arc(Vector2.ZERO, RAYON_ROND_CENTRAL, 0, TAU, 48, COULEUR_LIGNE, EPAISSEUR_LIGNE)
-	draw_circle(Vector2.ZERO, 4, COULEUR_LIGNE)
-
-	# Chaque moitié : -1 = côté gauche, +1 = côté droit
+	_dessiner_decor()
+	draw_texture_rect(TEXTURE_PELOUSE, Rect2(-DEMI_LONGUEUR, -DEMI_LARGEUR, LONGUEUR, LARGEUR), false)
 	for cote: int in [-1, 1]:
-		_dessiner_surface(cote)
 		_dessiner_but(cote)
 
 
-func _dessiner_surface(cote: int) -> void:
-	var x_ligne := cote * DEMI_LONGUEUR
-	var poteau_haut := Vector2(x_ligne, -LARGEUR_BUT / 2)
-	var poteau_bas := Vector2(x_ligne, LARGEUR_BUT / 2)
-
-	# Deux quarts de cercle de 6 m centrés sur les poteaux (angles en radians, 0 = vers la droite)
-	if cote == -1:
-		draw_arc(poteau_haut, RAYON_SURFACE, -PI / 2, 0, 24, COULEUR_LIGNE, EPAISSEUR_LIGNE)
-		draw_arc(poteau_bas, RAYON_SURFACE, 0, PI / 2, 24, COULEUR_LIGNE, EPAISSEUR_LIGNE)
-	else:
-		draw_arc(poteau_haut, RAYON_SURFACE, PI, 1.5 * PI, 24, COULEUR_LIGNE, EPAISSEUR_LIGNE)
-		draw_arc(poteau_bas, RAYON_SURFACE, PI / 2, PI, 24, COULEUR_LIGNE, EPAISSEUR_LIGNE)
-
-	# Segment droit qui relie les deux arcs
-	var x_surface := x_ligne - cote * RAYON_SURFACE
-	draw_line(Vector2(x_surface, poteau_haut.y), Vector2(x_surface, poteau_bas.y), COULEUR_LIGNE, EPAISSEUR_LIGNE)
-
-	# Points de penalty (6 m) et de deuxième penalty (10 m)
-	draw_circle(Vector2(x_ligne - cote * DISTANCE_PENALTY, 0), 3, COULEUR_LIGNE)
-	draw_circle(Vector2(x_ligne - cote * DISTANCE_DEUXIEME_PENALTY, 0), 3, COULEUR_LIGNE)
+# Fond provisoire : sable autour, ciel et tribune en haut, panneaux en bas.
+func _dessiner_decor() -> void:
+	draw_rect(Rect2(-700, -450, 1400, 850), COULEUR_SABLE)
+	draw_rect(Rect2(-700, -450, 1400, 60), COULEUR_CIEL)
+	draw_rect(Rect2(-700, -390, 1400, 90), COULEUR_TRIBUNE)
+	draw_rect(Rect2(-700, DEMI_LARGEUR + 10, 1400, 30), COULEUR_PANNEAUX)
 
 
 func _dessiner_but(cote: int) -> void:
-	# Le but est un rectangle derrière la ligne de but
 	var x_ligne := cote * DEMI_LONGUEUR
 	var x_fond := x_ligne + cote * PROFONDEUR_BUT
-	var rect := Rect2(minf(x_ligne, x_fond), -LARGEUR_BUT / 2, PROFONDEUR_BUT, LARGEUR_BUT)
+	var haut := -LARGEUR_BUT / 2  # y du poteau du haut
+	var bas := LARGEUR_BUT / 2  # y du poteau du bas
+	var h := HAUTEUR_BUT
 
-	# Filet : fond transparent et quadrillage
-	draw_rect(rect, COULEUR_FILET)
+	# Filet : du haut de la barre jusqu'au fond du but, au sol
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(x_ligne, haut - h), Vector2(x_ligne, bas - h),
+		Vector2(x_fond, bas), Vector2(x_fond, haut),
+	]), COULEUR_FILET)
 	for i in range(1, 6):
-		var y := rect.position.y + i * LARGEUR_BUT / 6
-		draw_line(Vector2(rect.position.x, y), Vector2(rect.end.x, y), COULEUR_FILET, 1)
-	for i in range(1, 3):
-		var x := rect.position.x + i * PROFONDEUR_BUT / 3
-		draw_line(Vector2(x, rect.position.y), Vector2(x, rect.end.y), COULEUR_FILET, 1)
+		var t := i / 6.0
+		draw_line(Vector2(x_ligne, lerpf(haut, bas, t) - h), Vector2(x_fond, lerpf(haut, bas, t)), COULEUR_FILET, 1)
 
-	# Cadre du but et poteaux
-	draw_rect(rect, COULEUR_LIGNE, false, EPAISSEUR_LIGNE)
-	draw_circle(Vector2(x_ligne, -LARGEUR_BUT / 2), 4, COULEUR_LIGNE)
-	draw_circle(Vector2(x_ligne, LARGEUR_BUT / 2), 4, COULEUR_LIGNE)
+	# Poteaux (verticaux à l'écran) et barre transversale : contour sombre puis blanc
+	for couleur_et_largeur in [[Color("2a2a2a"), 8.0], [COULEUR_POTEAU, 4.0]]:
+		var couleur: Color = couleur_et_largeur[0]
+		var largeur: float = couleur_et_largeur[1]
+		draw_line(Vector2(x_ligne, haut), Vector2(x_ligne, haut - h), couleur, largeur)
+		draw_line(Vector2(x_ligne, bas), Vector2(x_ligne, bas - h), couleur, largeur)
+		draw_line(Vector2(x_ligne, haut - h), Vector2(x_ligne, bas - h), couleur, largeur)
 
 
 # Crée les murs invisibles : un StaticBody2D avec plusieurs rectangles de collision.

@@ -1,6 +1,7 @@
 class_name Joueur
 extends CharacterBody2D
-# Un joueur de futsal, dessiné comme un rond de couleur (en attendant les sprites).
+# Un joueur de futsal. Dessiné en 3/4 avec des formes simples, en attendant les sprites d'agy.
+# Sa position (0, 0) est celle de ses PIEDS : la collision (un cercle) est au sol.
 # S'il est contrôlé, il obéit aux flèches, passe avec X et tire avec C ;
 # sinon il reste immobile (l'IA viendra à l'étape 6).
 
@@ -12,9 +13,14 @@ const ANGLE_MAX_PASSE := PI / 3  # on cherche un receveur à 60° maximum de son
 const VITESSE_ARRIVEE_PASSE := 180.0  # vitesse du ballon en arrivant au receveur (px/s)
 const VITESSE_MAX_PASSE := 650.0
 const DISTANCE_PASSE_DANS_LE_VIDE := 200.0  # si personne n'est dans la bonne direction
+const TEXTURE_OMBRE := preload("res://assets/sprites/ombre_joueur.png")
+const COULEUR_CHEVEUX := Color("1c1410")
+const COULEUR_CHAUSSURES := Color("15151a")
 
 # Variables réglables dans l'Inspecteur de Godot, pour chaque joueur.
 @export var couleur_maillot := Color("d23c3c")
+@export var couleur_short := Color.WHITE
+@export var couleur_peau := Color("8d5524")
 @export var est_controle := false  # true = ce joueur obéit au clavier
 @export_range(1, 99) var stat_vitesse := 70
 @export_range(1, 99) var stat_tir := 70
@@ -112,13 +118,28 @@ func _choisir_receveur() -> Joueur:
 	return meilleur
 
 
+# Silhouette provisoire en 3/4 (en pixels du monde : 2 px = 1 pixel d'art), pieds en (0, 0).
 func _draw() -> void:
-	# Ombre, corps, contour
-	draw_circle(Vector2(2, 3), RAYON, Color(0, 0, 0, 0.3))
-	draw_circle(Vector2.ZERO, RAYON, couleur_maillot)
-	draw_arc(Vector2.ZERO, RAYON, 0, TAU, 24, Color.BLACK, 2)
-	# Petit point blanc qui montre où le joueur regarde
-	draw_circle(orientation * (RAYON - 4), 3, Color.WHITE)
-	# Anneau jaune autour du joueur contrôlé
+	draw_texture_rect(TEXTURE_OMBRE, Rect2(-16, -6, 32, 12), false)
+	# Repère de contrôle : un triangle blanc sous les pieds, comme dans les jeux rétro
 	if est_controle:
-		draw_arc(Vector2.ZERO, RAYON + 5, 0, TAU, 32, Color("ffe14d"), 2)
+		draw_colored_polygon(PackedVector2Array([Vector2(0, 8), Vector2(-6, 17), Vector2(6, 17)]), Color.BLACK)
+		draw_colored_polygon(PackedVector2Array([Vector2(0, 10), Vector2(-4, 16), Vector2(4, 16)]), Color.WHITE)
+	# Jambes et chaussures
+	draw_rect(Rect2(-5, -10, 4, 9), couleur_peau)
+	draw_rect(Rect2(1, -10, 4, 9), couleur_peau)
+	draw_rect(Rect2(-6, -2, 5, 2), COULEUR_CHAUSSURES)
+	draw_rect(Rect2(1, -2, 5, 2), COULEUR_CHAUSSURES)
+	# Short, maillot et bras
+	draw_rect(Rect2(-6, -16, 12, 7), couleur_short)
+	draw_rect(Rect2(-7, -28, 14, 13), couleur_maillot)
+	draw_rect(Rect2(-10, -27, 3, 9), couleur_peau)
+	draw_rect(Rect2(7, -27, 3, 9), couleur_peau)
+	# Tête : vue de dos (on regarde vers le haut de l'écran), on ne voit que les cheveux
+	if orientation.y < -0.5:
+		draw_circle(Vector2(0, -33), 6, COULEUR_CHEVEUX)
+	else:
+		draw_circle(Vector2(0, -33), 6, couleur_peau)
+		draw_rect(Rect2(-6, -39, 12, 3), COULEUR_CHEVEUX)
+	# Petit point blanc au sol qui montre où le joueur regarde
+	draw_circle(orientation * 14, 2, Color.WHITE)

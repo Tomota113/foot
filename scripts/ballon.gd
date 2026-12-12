@@ -14,14 +14,20 @@ const DISTANCE_CONTROLE := Joueur.RAYON + RAYON + 4.0  # distance à laquelle on
 const DISTANCE_CONDUITE := Joueur.RAYON + RAYON + 3.0  # écart joueur-ballon pendant la conduite
 const DISTANCE_PERTE := 40.0  # si le ballon est bloqué loin du porteur (mur), il le perd
 const DELAI_REPRISE := 0.3  # secondes pendant lesquelles le frappeur ne peut pas reprendre le ballon
+const TEXTURE_BALLON := preload("res://assets/sprites/ballon.png")  # 4 images de 8×8 en ligne
+const TEXTURE_OMBRE := preload("res://assets/sprites/ombre_ballon.png")
+const PIXELS_PAR_IMAGE := 6.0  # le ballon change d'image tous les 6 px parcourus (il « roule »)
 
 var porteur: Joueur = null  # joueur qui a le ballon (null = ballon libre)
 var dernier_frappeur: Joueur = null
 var temps_depuis_frappe := 0.0
+var distance_roulee := 0.0  # sert à choisir l'image de l'animation
 
 
 func _physics_process(delta: float) -> void:
 	temps_depuis_frappe += delta
+	distance_roulee += velocity.length() * delta
+	queue_redraw()
 	if porteur != null:
 		_suivre_porteur()
 	else:
@@ -85,7 +91,9 @@ func frapper(direction: Vector2, vitesse: float) -> void:
 	velocity = direction.normalized() * vitesse
 
 
+# Ombre au sol, puis le ballon posé dessus (2 px du monde = 1 pixel d'art).
 func _draw() -> void:
-	draw_circle(Vector2(1, 2), RAYON, Color(0, 0, 0, 0.3))  # ombre
-	draw_circle(Vector2.ZERO, RAYON, Color.WHITE)
-	draw_arc(Vector2.ZERO, RAYON, 0, TAU, 16, Color.BLACK, 1.5)
+	draw_texture_rect(TEXTURE_OMBRE, Rect2(-8, -4, 16, 8), false)
+	var image := int(distance_roulee / PIXELS_PAR_IMAGE) % 4
+	# draw_texture_rect_region dessine seulement une partie de la texture (l'image n° « image »).
+	draw_texture_rect_region(TEXTURE_BALLON, Rect2(-8, -14, 16, 16), Rect2(image * 8, 0, 8, 8))

@@ -120,7 +120,7 @@ Physique du ballon maison (vitesse + frottement + rebond), pas de RigidBody2D.
 | 3 | Joueur contrôlé au clavier | ✅ commité, à tester par l'utilisateur |
 | 4 | Ballon : frottement, rebonds, conduite, tir | ✅ commité, à tester par l'utilisateur |
 | 5 | Équipes 5v5 (losange 1-2-1 + gardien), passe, changement de joueur | ✅ commité, à tester par l'utilisateur |
-| 5b | Look 3/4 : sprites d'agy (3/4) + intégration (résolution 640×360, tri par profondeur) | en cours : agy produit les sprites |
+| 5b | Look 3/4 : sprites d'agy (3/4) + intégration (résolution 640×360, tri par profondeur) | en partie : rendu 3/4 en place avec formes provisoires ; joueurs, gardiens, buts et fond d'agy en attente (quota Nano Banana) |
 | 6 | IA de base (zones, pressing, porteur, gardien) | à faire |
 | 7 | Règles : buts, score, engagement, chrono 2×3 min, fin de match | à faire |
 | 8 | Stats JSON (`data/ligue_<id>.json`, produit par agy) qui influencent le jeu | à faire |
@@ -164,6 +164,15 @@ Physique du ballon maison (vitesse + frottement + rebond), pas de RigidBody2D.
   Imprécision 8° → 1° selon `stat_passe`. Prise de balle : le joueur le plus proche (relecture 4).
   Contrôle : à la réception d'une passe, le contrôle passe au receveur ; Espace = joueur de champ le
   plus proche du ballon (jamais le GB), ignoré si on a le ballon. L'équipe de droite est immobile.
+- **Étape 5b (partie 1)** : `project.godot` en 640×360, `stretch/mode = "viewport"`,
+  `scale_mode = "integer"`, fenêtre 1280×720. Camera2D `zoom = 0.5`, position (0, -40).
+  `main.tscn` : `Objets` (`y_sort_enabled`) contient `Joueurs` (`y_sort_enabled`) et `Ballon` →
+  tri par profondeur. `terrain.gd` dessine : décor provisoire (ciel, tribune, sable, panneaux),
+  pelouse `assets/sprites/terrain.png` (×2), buts provisoires « debout » (filet + poteaux).
+  `joueur.gd` : silhouette provisoire en 3/4 (ombre d'agy, jambes, short, maillot, tête), pieds en
+  (0, 0), triangle blanc sous le joueur contrôlé ; `couleur_short`, `couleur_peau`.
+  `ballon.gd` : sprite d'agy animé selon la distance roulée + ombre. `docs/.gdignore` : Godot
+  n'importe pas les images de docs/.
 
 ## Couches de collision (physique 2D)
 - Couche 1 = murs (StaticBody2D du terrain, valeur par défaut).

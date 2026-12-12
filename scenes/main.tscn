@@ -8,9 +8,15 @@
 script = ExtResource("1_main")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1658449304]
+position = Vector2(0, -40)
+zoom = Vector2(0.5, 0.5)
 
 [node name="Terrain" parent="." unique_id=1155430634 instance=ExtResource("2_terrain")]
 
-[node name="Joueurs" type="Node2D" parent="."]
+[node name="Objets" type="Node2D" parent="."]
+y_sort_enabled = true
 
-[node name="Ballon" parent="." instance=ExtResource("4_ballon")]
+[node name="Joueurs" type="Node2D" parent="Objets"]
+y_sort_enabled = true
+
+[node name="Ballon" parent="Objets" instance=ExtResource("4_ballon")]
