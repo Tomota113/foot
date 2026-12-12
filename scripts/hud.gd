@@ -63,4 +63,6 @@ func afficher_stats(lignes: Array) -> void:
 	stats_gauche.text = "\n".join(gauche)
 	stats_intitules.text = "\n".join(intitules)
 	stats_droite.text = "\n".join(droite)
+	# Le panneau grandit avec le nombre de lignes (hauteur d'une ligne de texte × lignes + marges).
+	panneau_stats.size.y = stats_intitules.get_line_height() * lignes.size() + 12
 	panneau_stats.visible = true

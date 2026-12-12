@@ -291,6 +291,12 @@ Physique du ballon maison (vitesse + frottement + rebond), pas de RigidBody2D.
   Buteur = `Ballon.dernier_joueur()` (porteur, sinon dernier frappeur ; autre équipe = « c.s.c. »),
   affiché sous « BUT ! » et noté avec la minute (1 à 6). Fin de match : `Hud.afficher_stats(lignes)`,
   panneau `Stats` (3 Labels : gauche, intitulés, droite) avec tirs, tirs cadrés, possession, buteurs.
+  Relecture (agy) : 2 🔴 et 3 🟠 corrigés — pas de prise ni d'arrêt quand le ballon est déjà dans le
+  filet (faux c.s.c. du gardien) ; un gardien qui prend le ballon se tourne vers le terrain
+  (`Ballon._donner_au_joueur`) ; charge du tir annulée dans `replacer()` et à chaque pause ;
+  `Ballon.dernier_touche` (mis à jour à chaque prise, tacle, conduite) pour le buteur ; tableau plus
+  large, buts groupés par joueur (« Mohlomi 1' 4' »), 4 lignes de buteurs au plus, hauteur adaptée.
+  🟢 appliqués : minute bornée par mi-temps, dégagements du gardien non comptés comme tirs.
 
 ## Couches de collision (physique 2D)
 - Couche 1 = murs (StaticBody2D du terrain, valeur par défaut).

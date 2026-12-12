@@ -21,6 +21,7 @@ const PIXELS_PAR_IMAGE := 6.0  # le ballon change d'image tous les 6 px parcouru
 
 var porteur: Joueur = null  # joueur qui a le ballon (null = ballon libre)
 var dernier_frappeur: Joueur = null
+var dernier_touche: Joueur = null  # dernier joueur qui a eu le ballon (pour savoir qui a marqué)
 var temps_depuis_frappe := 0.0
 var distance_roulee := 0.0  # sert à choisir l'image de l'animation
 var temps_depuis_prise := 0.0  # depuis quand le porteur actuel a le ballon (protège des tacles)
@@ -37,10 +38,12 @@ func _physics_process(delta: float) -> void:
 		_porteur_precedent = porteur
 	queue_redraw()
 	if porteur != null:
+		dernier_touche = porteur
 		_suivre_porteur()
 	else:
 		_rouler(delta)
-		_chercher_porteur()
+		if not est_dans_un_but():  # un ballon déjà dans le filet ne peut plus être pris (ni arrêté)
+			_chercher_porteur()
 
 
 # Ballon libre : il ralentit et rebondit sur les murs.
@@ -94,7 +97,7 @@ func _chercher_porteur() -> void:
 			if distance < DISTANCE_CONTROLE + PORTEE_EN_PLUS_GARDIEN and joueur != gardien_deja_essaye:
 				gardien_deja_essaye = joueur
 				if randf() < _chance_arret(joueur, vitesse):
-					porteur = joueur
+					_donner_au_joueur(joueur)
 					joueur.plonger(position)
 					Sons.jouer("arret")
 					return
@@ -105,6 +108,17 @@ func _chercher_porteur() -> void:
 		if vitesse <= VITESSE_MAX_CONTROLE and distance < portee and distance < meilleure_distance:
 			meilleure_distance = distance
 			porteur = joueur
+	if porteur != null:
+		_donner_au_joueur(porteur)
+
+
+# Le joueur prend le ballon. Un gardien se tourne vers le terrain : sinon le ballon, tenu devant
+# lui, pourrait franchir sa propre ligne de but.
+func _donner_au_joueur(joueur: Joueur) -> void:
+	porteur = joueur
+	dernier_touche = joueur
+	if joueur.poste == "GB":
+		joueur.orientation = Vector2(joueur.sens, 0)
 
 
 # Chance d'arrêt : 95 % pour un tir lent ; elle baisse de 1 % tous les 6 px/s au-dessus du seuil
@@ -114,9 +128,9 @@ func _chance_arret(gardien: Joueur, vitesse: float) -> float:
 	return clampf(0.95 - (vitesse - seuil) / 600.0, 0.15, 0.95)
 
 
-# Dernier joueur à avoir touché le ballon : le porteur, sinon celui qui l'a frappé (ou null).
+# Dernier joueur à avoir touché le ballon : le porteur, sinon le dernier qui l'a eu (ou null).
 func dernier_joueur() -> Joueur:
-	return porteur if porteur != null else dernier_frappeur
+	return porteur if porteur != null else dernier_touche
 
 
 # Pose le ballon arrêté à un endroit (coup d'envoi), sans porteur.
@@ -125,6 +139,7 @@ func replacer(endroit: Vector2) -> void:
 	velocity = Vector2.ZERO
 	porteur = null
 	dernier_frappeur = null
+	dernier_touche = null
 	gardien_deja_essaye = null
 
 
@@ -132,6 +147,7 @@ func replacer(endroit: Vector2) -> void:
 # même pour les joueurs traités plus tard dans la même image.
 func changer_porteur(nouveau: Joueur) -> void:
 	porteur = nouveau
+	dernier_touche = nouveau
 	_porteur_precedent = nouveau
 	temps_depuis_prise = 0.0
 

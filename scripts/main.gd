@@ -34,6 +34,7 @@ const DUREE_MI_TEMPS := 180.0  # secondes de jeu par mi-temps (2 × 3 min)
 const PAUSE_ENGAGEMENT := 1.0  # tout est figé un instant avant le coup d'envoi
 const PAUSE_BUT := 2.5
 const PAUSE_MI_TEMPS := 3.0
+const MAX_LIGNES_BUTEURS := 4  # lignes de buteurs dans le tableau de fin de match
 
 # @onready : la variable est remplie juste avant _ready(), quand les nœuds enfants existent.
 @onready var ballon: Ballon = $Objets/Ballon
@@ -57,7 +58,7 @@ var noms_equipes := ["ROU", "BLE"]  # abréviations, remplacées par celles de l
 var tirs := [0, 0]
 var tirs_cadres := [0, 0]
 var possession := [0.0, 0.0]  # secondes passées avec le ballon
-var buteurs := [[], []]  # textes « Nom 3' » (c.s.c. = contre son camp)
+var buteurs := [[], []]  # par équipe : [nom, minutes] (c.s.c. = contre son camp)
 var maillots := COULEURS_MAILLOTS.duplicate()
 var shorts := COULEURS_SHORTS.duplicate()
 
@@ -226,7 +227,7 @@ func _but() -> void:
 		nom_buteur = buteur.nom if buteur.nom != "" else buteur.poste
 		if buteur.equipe != marqueur:
 			nom_buteur += " (c.s.c.)"
-	buteurs[marqueur].append("%s %d'" % [nom_buteur, _minute()])
+	_noter_but(marqueur, nom_buteur)
 	hud.afficher_message("BUT !", "%s   ·   %s  %d - %d  %s" \
 			% [nom_buteur, noms_equipes[0], score[0], score[1], noms_equipes[1]])
 	_changer_etat(Etat.BUT, PAUSE_BUT)
@@ -274,6 +275,16 @@ func _fin_de_pause() -> void:
 			_preparer_engagement(1)
 
 
+# Ajoute la minute au buteur s'il a déjà marqué (« Mohlomi 1' 4' »), sinon une nouvelle ligne.
+# buteurs[equipe] = liste de [nom, texte des minutes].
+func _noter_but(equipe: int, nom_buteur: String) -> void:
+	for ligne in buteurs[equipe]:
+		if ligne[0] == nom_buteur:
+			ligne[1] += " %d'" % _minute()
+			return
+	buteurs[equipe].append([nom_buteur, "%d'" % _minute()])
+
+
 # Appelée par le signal a_tire de chaque joueur.
 func _sur_tir(joueur: Joueur, cadre: bool) -> void:
 	tirs[joueur.equipe] += 1
@@ -281,10 +292,11 @@ func _sur_tir(joueur: Joueur, cadre: bool) -> void:
 		tirs_cadres[joueur.equipe] += 1
 
 
-# Minute de jeu en cours, comptée depuis le coup d'envoi (1 à 6 pour 2 × 3 min).
+# Minute de jeu en cours, comptée depuis le coup d'envoi (1 à 3 en 1re mi-temps, 4 à 6 en 2e).
 func _minute() -> int:
-	var ecoule := (periode - 1) * DUREE_MI_TEMPS + (DUREE_MI_TEMPS - maxf(temps_restant, 0.0))
-	return mini(int(ecoule / 60.0) + 1, int(2 * DUREE_MI_TEMPS / 60.0))
+	var minutes_par_periode := int(DUREE_MI_TEMPS / 60.0)
+	var ecoule := DUREE_MI_TEMPS - maxf(temps_restant, 0.0)
+	return (periode - 1) * minutes_par_periode + mini(int(ecoule / 60.0) + 1, minutes_par_periode)
 
 
 # Tableau de fin de match : [valeur équipe de gauche, intitulé, valeur équipe de droite].
@@ -296,13 +308,25 @@ func _lignes_stats() -> Array:
 		[str(tirs_cadres[0]), "Tirs cadrés", str(tirs_cadres[1])],
 		["%d %%" % pourcent_gauche, "Possession", "%d %%" % (100 - pourcent_gauche)],
 	]
-	for i in maxi(buteurs[0].size(), buteurs[1].size()):
+	# Au plus MAX_LIGNES_BUTEURS lignes de buteurs, pour que le tableau tienne à l'écran.
+	var nb_lignes := mini(maxi(buteurs[0].size(), buteurs[1].size()), MAX_LIGNES_BUTEURS)
+	for i in nb_lignes:
+		var trop := i == MAX_LIGNES_BUTEURS - 1  # dernière ligne permise : « … » s'il en reste
 		lignes.append([
-			buteurs[0][i] if i < buteurs[0].size() else "",
+			_texte_buteur(0, i, trop),
 			"Buts" if i == 0 else "",
-			buteurs[1][i] if i < buteurs[1].size() else "",
+			_texte_buteur(1, i, trop),
 		])
 	return lignes
+
+
+func _texte_buteur(equipe: int, i: int, derniere_ligne: bool) -> String:
+	var liste: Array = buteurs[equipe]
+	if i >= liste.size():
+		return ""
+	if derniere_ligne and liste.size() > i + 1:
+		return "..."
+	return "%s %s" % liste[i]
 
 
 # Les joueurs et le ballon ne bougent que pendant le jeu. process_mode DISABLED arrête les
@@ -311,6 +335,11 @@ func _changer_etat(nouvel_etat: Etat, duree: float) -> void:
 	etat = nouvel_etat
 	minuteur = duree
 	objets.process_mode = Node.PROCESS_MODE_INHERIT if etat == Etat.JEU else Node.PROCESS_MODE_DISABLED
+	if etat != Etat.JEU:
+		# Jeu figé : un tir en cours de charge est annulé (sa jauge ne reste pas affichée).
+		for joueur: Joueur in conteneur_joueurs.get_children():
+			joueur.charge_tir = -1.0
+			joueur.queue_redraw()
 
 
 func _gerer_controle() -> void:

@@ -207,7 +207,8 @@ func tirer(force: float = 1.0) -> void:
 	var direction := orientation.rotated(randf_range(-ecart_max, ecart_max))
 	frappe = DUREE_FRAPPE
 	Sons.jouer("tir", 0.0)
-	a_tire.emit(self, _tir_cadre(ballon.position, direction))
+	if poste != "GB":  # un dégagement du gardien ne compte pas comme un tir
+		a_tire.emit(self, _tir_cadre(ballon.position, direction))
 	ballon.frapper(direction, puissance)
 
 
@@ -217,6 +218,8 @@ func _tir_cadre(depart: Vector2, direction: Vector2) -> bool:
 	if direction.x * sens <= 0.0:
 		return false  # le tir ne part pas vers le but adverse
 	var x_but := sens * Terrain.DEMI_LONGUEUR
+	if (x_but - depart.x) * sens <= 0.0:
+		return false  # le ballon est déjà derrière la ligne
 	var y_arrivee := depart.y + direction.y * (x_but - depart.x) / direction.x
 	return absf(y_arrivee) < Terrain.LARGEUR_BUT / 2.0
 
@@ -396,4 +399,5 @@ func replacer() -> void:
 	au_sol = 0.0
 	frappe = 0.0
 	plongeon = 0.0
+	charge_tir = -1.0
 	queue_redraw()  # le jeu est figé pendant la pause : on redessine la nouvelle pose nous-mêmes
