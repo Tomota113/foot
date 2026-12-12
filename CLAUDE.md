@@ -248,6 +248,15 @@ Physique du ballon maison (vitesse + frottement + rebond), pas de RigidBody2D.
   (`class_name Main`) lit `Partie.clubs` ; sans menu (F6 sur main.tscn) : deux clubs au hasard.
   Fin de match : Entrée = revanche (`reload_current_scene`), Échap = menu. Contrôle automatique :
   quand l'adversaire récupère le ballon, on prend le joueur de champ le plus proche du ballon.
+  Relecture du menu (agy) : 1 🟠 corrigé (`nom` du club vérifié dans `Ligue._equipe_valide`).
+- **Sons** : `scripts/sons.gd` = **autoload** `Sons` (section `[autoload]` de `project.godot`),
+  8 `AudioStreamPlayer` utilisés chacun son tour ; `Sons.jouer(nom, volume_db)`, `Sons.siffler(fois)`.
+  Fichiers d'agy `assets/sons/*.wav` (`tools/generer_sons.py`). Branchés : passe, tir (joueur.gd),
+  rebond > 80 px/s et arrêt du gardien (ballon.gd), sifflet au coup d'envoi, 1 sifflet long à la
+  mi-temps et 3 à la fin, jingle + clameur au but (main.gd), bips du menu. Murmure de foule :
+  nœud `Ambiance` (AudioStreamPlayer) de main.tscn relancé par son signal `finished`.
+  (Dans les scripts de test, « resources still in use at exit » est normal : la scène est encore
+  là quand le test quitte.)
 
 ## Couches de collision (physique 2D)
 - Couche 1 = murs (StaticBody2D du terrain, valeur par défaut).

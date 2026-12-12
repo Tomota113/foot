@@ -40,6 +40,7 @@ const PAUSE_MI_TEMPS := 3.0
 @onready var objets: Node2D = $Objets
 @onready var conteneur_joueurs: Node2D = $Objets/Joueurs
 @onready var hud: Hud = $Hud
+@onready var ambiance: AudioStreamPlayer = $Ambiance
 
 # false = mode « regarder » : les deux équipes sont jouées par l'IA.
 @export var humain_joue := true
@@ -78,6 +79,9 @@ func _ready() -> void:
 	hud.afficher_chrono(periode, temps_restant)
 	_preparer_engagement(0)
 	hud.afficher_message("COUP D'ENVOI")
+	# Murmure de la foule en continu : on relance le son dès qu'il se termine (signal « finished »).
+	ambiance.finished.connect(ambiance.play)
+	ambiance.play()
 
 
 # Maillot = couleur principale du club, short = secondaire. Si la principale se confond avec
@@ -204,6 +208,8 @@ func _but() -> void:
 	var marqueur := 0 if _joueur_au_poste(0, "PIV").sens == sens_du_but else 1
 	score[marqueur] += 1
 	hud.afficher_score(score)
+	Sons.jouer("but")
+	Sons.jouer("foule_but")
 	hud.afficher_message("BUT !", "%s  %d - %d  %s" % [noms_equipes[0], score[0], score[1], noms_equipes[1]])
 	_changer_etat(Etat.BUT, PAUSE_BUT)
 
@@ -211,6 +217,7 @@ func _but() -> void:
 func _fin_de_periode() -> void:
 	if periode == 1:
 		hud.afficher_message("MI-TEMPS", "On change de côté")
+		Sons.siffler(1)
 		_changer_etat(Etat.MI_TEMPS, PAUSE_MI_TEMPS)
 	else:
 		var resultat := "MATCH NUL"
@@ -218,6 +225,7 @@ func _fin_de_periode() -> void:
 			resultat = "VICTOIRE " + noms_equipes[0 if score[0] > score[1] else 1]
 		hud.afficher_message("FIN DU MATCH", "%s  %d - %d  %s   ·   %s   ·   Entrée : revanche   ·   Échap : menu" \
 				% [noms_equipes[0], score[0], score[1], noms_equipes[1], resultat])
+		Sons.siffler(3)
 		_changer_etat(Etat.FIN, 0.0)
 
 
@@ -225,6 +233,7 @@ func _fin_de_pause() -> void:
 	match etat:
 		Etat.ENGAGEMENT:
 			hud.afficher_message("")
+			Sons.jouer("sifflet_court", -3.0)
 			_changer_etat(Etat.JEU, 0.0)
 		Etat.BUT:
 			hud.afficher_message("")

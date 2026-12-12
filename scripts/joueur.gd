@@ -124,6 +124,7 @@ func tirer() -> void:
 	# Imprécision : petit écart d'angle au hasard, de 12° (stat 1) à 2° (stat 99).
 	var ecart_max := deg_to_rad(lerpf(12.0, 2.0, stat_tir / 99.0))
 	var direction := orientation.rotated(randf_range(-ecart_max, ecart_max))
+	Sons.jouer("tir", 0.0)
 	ballon.frapper(direction, puissance)
 
 
@@ -142,6 +143,7 @@ func passer(receveur: Joueur = null) -> void:
 	var vitesse := minf(distance * Ballon.FROTTEMENT + VITESSE_ARRIVEE_PASSE, VITESSE_MAX_PASSE)
 	# Imprécision : de 8° (stat 1) à 1° (stat 99).
 	var ecart_max := deg_to_rad(lerpf(8.0, 1.0, stat_passe / 99.0))
+	Sons.jouer("passe", -6.0)
 	ballon.frapper(direction.rotated(randf_range(-ecart_max, ecart_max)), vitesse)
 
 

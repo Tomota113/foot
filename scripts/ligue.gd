@@ -33,10 +33,10 @@ static func charger(chemin: String) -> Dictionary:
 	return donnees
 
 
-# Vrai si l'équipe a tout ce que le jeu lit : abréviation, deux couleurs valides,
+# Vrai si l'équipe a tout ce que le jeu lit : nom, abréviation, deux couleurs valides,
 # et au moins 5 joueurs complets (format dans data/README.md).
 static func _equipe_valide(equipe) -> bool:
-	if not equipe is Dictionary or not equipe.get("abreviation") is String:
+	if not equipe is Dictionary or not equipe.get("abreviation") is String or not equipe.get("nom") is String:
 		return false
 	var couleurs = equipe.get("couleurs")
 	if not couleurs is Dictionary:

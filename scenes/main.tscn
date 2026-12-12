@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/terrain.tscn" id="2_terrain"]
 [ext_resource type="PackedScene" path="res://scenes/ballon.tscn" id="4_ballon"]
 [ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="5_hud"]
+[ext_resource type="AudioStream" path="res://assets/sons/foule_ambiance.wav" id="6_ambiance"]
 
 [node name="Main" type="Node2D" unique_id=1820947062]
 script = ExtResource("1_main")
@@ -23,3 +24,7 @@ y_sort_enabled = true
 [node name="Ballon" parent="Objets" instance=ExtResource("4_ballon")]
 
 [node name="Hud" parent="." instance=ExtResource("5_hud")]
+
+[node name="Ambiance" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6_ambiance")
+volume_db = -4.0

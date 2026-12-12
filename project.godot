@@ -71,3 +71,7 @@ renderer/rendering_method.mobile="gl_compatibility"
 [gui]
 
 theme/default_font_antialiasing=0
+
+[autoload]
+
+Sons="*res://scripts/sons.gd"

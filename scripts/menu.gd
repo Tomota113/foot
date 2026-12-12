@@ -20,6 +20,7 @@ func _ready() -> void:
 	if ligue.is_empty():
 		# Pas de ligue lisible : on lance directement un match avec les équipes par défaut.
 		Partie.clubs = []
+		set_process_unhandled_input(false)  # plus de touches : il n'y a aucun club à afficher
 		get_tree().change_scene_to_file.call_deferred(SCENE_MATCH)
 		return
 	equipes = ligue["equipes"]
@@ -41,10 +42,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("ui_accept") and not event.is_action_pressed("changer_joueur"):
 		Partie.clubs = [equipes[choix[0]], equipes[choix[1]]]
 		Partie.humain_joue = not regarder
+		Sons.jouer("menu_valider")
 		get_tree().change_scene_to_file(SCENE_MATCH)
 		return
 	else:
 		return
+	Sons.jouer("menu_deplacer")
 	_mettre_a_jour()
 
 

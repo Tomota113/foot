@@ -55,6 +55,8 @@ func _rouler(delta: float) -> void:
 	if collision:
 		# Rebond « miroir » par rapport au mur, avec une perte de vitesse.
 		var coef := COEF_REBOND_FILET if est_dans_un_but() else COEF_REBOND
+		if velocity.length() > 80.0 and not est_dans_un_but():
+			Sons.jouer("rebond", -4.0)
 		velocity = velocity.bounce(collision.get_normal()) * coef
 
 
@@ -93,6 +95,7 @@ func _chercher_porteur() -> void:
 				gardien_deja_essaye = joueur
 				if randf() < _chance_arret(joueur, vitesse):
 					porteur = joueur
+					Sons.jouer("arret")
 					return
 			continue
 		var portee := DISTANCE_CONTROLE
