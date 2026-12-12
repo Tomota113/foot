@@ -48,6 +48,24 @@ Contient un `.gdignore` et les 18 anciens PNG archivés :
 - `goalkeeper_idle.png`, `goalkeeper_run.png`, `goalkeeper_body_idle.png`, `goalkeeper_body_run.png`, `goalkeeper_kit_idle.png`, `goalkeeper_kit_run.png`
 - `ball.png`, `pitch.png`, `goal_left.png`, `goal_right.png`
 
+## Sons (`assets/sons/`)
+
+Bruitages rétro 8/16-bit générés par `tools/generer_sons.py` (WAV PCM mono, 16 bits, `22050 Hz`, fondus d'entrée/sortie, crête à `-3 dBFS` sauf l'ambiance en boucle à `-12 dBFS`).
+
+| Fichier | Durée | Usage |
+|---|---|---|
+| `passe.wav` | `0.080 s` | Passe du ballon (« toc » sec de pied) |
+| `tir.wav` | `0.150 s` | Frappe de tir (plus grave et plus forte) |
+| `rebond.wav` | `0.060 s` | Rebond du ballon contre la balustrade |
+| `arret.wav` | `0.120 s` | Ballon capté par le gardien (« pouf » étouffé) |
+| `sifflet_court.wav` | `0.400 s` | Coup d'envoi (sifflet court avec trille légère) |
+| `sifflet_long.wav` | `0.900 s` | Mi-temps / fin de match (à jouer 1 ou 3 fois) |
+| `but.wav` | `1.000 s` | Jingle joyeux de but (4 notes carrées montantes) |
+| `foule_but.wav` | `2.000 s` | Clameur de foule après un but |
+| `foule_ambiance.wav` | `4.000 s` | Murmure de foule en boucle sans clic (`-12 dBFS`) |
+| `menu_deplacer.wav` | `0.050 s` | Déplacement dans le menu |
+| `menu_valider.wav` | `0.150 s` | Validation dans le menu |
+
 ## Validation (`tools/verifier_assets.py`)
 
 ```bash
