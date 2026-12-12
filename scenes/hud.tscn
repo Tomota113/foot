@@ -85,3 +85,38 @@ theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 10
 text = ""
 vertical_alignment = 1
+
+[node name="Stats" type="ColorRect" parent="."]
+visible = false
+offset_left = 150.0
+offset_top = 216.0
+offset_right = 490.0
+offset_bottom = 332.0
+color = Color(0.09, 0.1, 0.16, 0.88)
+
+[node name="Gauche" type="Label" parent="Stats"]
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 126.0
+offset_bottom = 110.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 10
+horizontal_alignment = 2
+
+[node name="Intitules" type="Label" parent="Stats"]
+offset_left = 126.0
+offset_top = 6.0
+offset_right = 214.0
+offset_bottom = 110.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 10
+horizontal_alignment = 1
+
+[node name="Droite" type="Label" parent="Stats"]
+offset_left = 214.0
+offset_top = 6.0
+offset_right = 334.0
+offset_bottom = 110.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 10
+horizontal_alignment = 0

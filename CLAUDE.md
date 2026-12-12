@@ -285,6 +285,13 @@ Physique du ballon maison (vitesse + frottement + rebond), pas de RigidBody2D.
   `lerpf(FORCE_TIR_MIN = 0.6, 1, charge)` × la puissance maximale. `tirer(force = 1.0)` : l'IA tire à fond.
   Charge annulée si on perd le ballon.
 
+- **Buteurs et statistiques** : `Joueur` émet le **signal** `a_tire(joueur, cadre)` à chaque tir
+  (`cadre` = trajectoire entre les poteaux adverses, `_tir_cadre`) ; `main.gd` le connecte dans
+  `_creer_equipe` et compte `tirs` / `tirs_cadres`, plus `possession` (secondes avec le ballon).
+  Buteur = `Ballon.dernier_joueur()` (porteur, sinon dernier frappeur ; autre équipe = « c.s.c. »),
+  affiché sous « BUT ! » et noté avec la minute (1 à 6). Fin de match : `Hud.afficher_stats(lignes)`,
+  panneau `Stats` (3 Labels : gauche, intitulés, droite) avec tirs, tirs cadrés, possession, buteurs.
+
 ## Couches de collision (physique 2D)
 - Couche 1 = murs (StaticBody2D du terrain, valeur par défaut).
 - Couche 2 = joueurs : `collision_layer = 2`, `collision_mask = 3` (murs + autres joueurs).

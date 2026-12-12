@@ -53,6 +53,11 @@ var temps_restant := DUREE_MI_TEMPS  # le chrono s'arrête pendant les pauses, c
 var score := [0, 0]
 var equipe_au_ballon_avant := -1  # pour repérer le moment où l'adversaire récupère le ballon
 var noms_equipes := ["ROU", "BLE"]  # abréviations, remplacées par celles de la ligue
+# Statistiques du match, une case par équipe.
+var tirs := [0, 0]
+var tirs_cadres := [0, 0]
+var possession := [0.0, 0.0]  # secondes passées avec le ballon
+var buteurs := [[], []]  # textes « Nom 3' » (c.s.c. = contre son camp)
 var maillots := COULEURS_MAILLOTS.duplicate()
 var shorts := COULEURS_SHORTS.duplicate()
 
@@ -147,6 +152,8 @@ func _creer_equipe(equipe: int, club: Dictionary) -> void:
 			joueur.couleur_maillot = maillots[equipe]
 			joueur.couleur_short = shorts[equipe]
 		joueur.couleur_peau = COULEURS_PEAU[(i + equipe * 2) % COULEURS_PEAU.size()]
+		# connect() : à chaque émission du signal a_tire de ce joueur, _sur_tir sera appelée.
+		joueur.a_tire.connect(_sur_tir)
 		conteneur_joueurs.add_child(joueur)
 
 
@@ -156,6 +163,8 @@ func _physics_process(delta: float) -> void:
 		Etat.JEU:
 			temps_restant -= delta
 			hud.afficher_chrono(periode, maxf(temps_restant, 0.0))
+			if ballon.porteur != null:
+				possession[ballon.porteur.equipe] += delta
 			if ballon.est_dans_un_but():
 				_but()
 			elif temps_restant <= 0.0:
@@ -210,7 +219,16 @@ func _but() -> void:
 	hud.afficher_score(score)
 	Sons.jouer("but")
 	Sons.jouer("foule_but")
-	hud.afficher_message("BUT !", "%s  %d - %d  %s" % [noms_equipes[0], score[0], score[1], noms_equipes[1]])
+	# Buteur = dernier joueur à avoir touché le ballon ; s'il est de l'autre équipe : contre son camp.
+	var buteur := ballon.dernier_joueur()
+	var nom_buteur: String = noms_equipes[marqueur]
+	if buteur != null:
+		nom_buteur = buteur.nom if buteur.nom != "" else buteur.poste
+		if buteur.equipe != marqueur:
+			nom_buteur += " (c.s.c.)"
+	buteurs[marqueur].append("%s %d'" % [nom_buteur, _minute()])
+	hud.afficher_message("BUT !", "%s   ·   %s  %d - %d  %s" \
+			% [nom_buteur, noms_equipes[0], score[0], score[1], noms_equipes[1]])
 	_changer_etat(Etat.BUT, PAUSE_BUT)
 
 
@@ -225,6 +243,7 @@ func _fin_de_periode() -> void:
 			resultat = "VICTOIRE " + noms_equipes[0 if score[0] > score[1] else 1]
 		hud.afficher_message("FIN DU MATCH", "%s  %d - %d  %s   ·   %s   ·   Entrée : revanche   ·   Échap : menu" \
 				% [noms_equipes[0], score[0], score[1], noms_equipes[1], resultat])
+		hud.afficher_stats(_lignes_stats())
 		Sons.siffler(3)
 		_changer_etat(Etat.FIN, 0.0)
 
@@ -253,6 +272,37 @@ func _fin_de_pause() -> void:
 			hud.afficher_chrono(periode, temps_restant)
 			hud.afficher_message("")
 			_preparer_engagement(1)
+
+
+# Appelée par le signal a_tire de chaque joueur.
+func _sur_tir(joueur: Joueur, cadre: bool) -> void:
+	tirs[joueur.equipe] += 1
+	if cadre:
+		tirs_cadres[joueur.equipe] += 1
+
+
+# Minute de jeu en cours, comptée depuis le coup d'envoi (1 à 6 pour 2 × 3 min).
+func _minute() -> int:
+	var ecoule := (periode - 1) * DUREE_MI_TEMPS + (DUREE_MI_TEMPS - maxf(temps_restant, 0.0))
+	return mini(int(ecoule / 60.0) + 1, int(2 * DUREE_MI_TEMPS / 60.0))
+
+
+# Tableau de fin de match : [valeur équipe de gauche, intitulé, valeur équipe de droite].
+func _lignes_stats() -> Array:
+	var total := maxf(possession[0] + possession[1], 0.001)
+	var pourcent_gauche := roundi(100.0 * possession[0] / total)
+	var lignes := [
+		[str(tirs[0]), "Tirs", str(tirs[1])],
+		[str(tirs_cadres[0]), "Tirs cadrés", str(tirs_cadres[1])],
+		["%d %%" % pourcent_gauche, "Possession", "%d %%" % (100 - pourcent_gauche)],
+	]
+	for i in maxi(buteurs[0].size(), buteurs[1].size()):
+		lignes.append([
+			buteurs[0][i] if i < buteurs[0].size() else "",
+			"Buts" if i == 0 else "",
+			buteurs[1][i] if i < buteurs[1].size() else "",
+		])
+	return lignes
 
 
 # Les joueurs et le ballon ne bougent que pendant le jeu. process_mode DISABLED arrête les

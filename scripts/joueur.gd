@@ -36,6 +36,10 @@ const ART := 2.0  # 1 pixel d'art = 2 pixels du monde
 # Clé "joueur" ou "gardien" → Dictionary (vide si les fichiers n'existent pas encore).
 static var _sprites := {}
 
+# Signal émis à chaque tir (main.gd s'y connecte pour les statistiques du match).
+# cadre = true si le ballon part entre les poteaux du but adverse.
+signal a_tire(joueur: Joueur, cadre: bool)
+
 # Variables réglables dans l'Inspecteur de Godot, pour chaque joueur.
 @export var couleur_maillot := Color("d23c3c")
 @export var couleur_short := Color.WHITE
@@ -203,7 +207,18 @@ func tirer(force: float = 1.0) -> void:
 	var direction := orientation.rotated(randf_range(-ecart_max, ecart_max))
 	frappe = DUREE_FRAPPE
 	Sons.jouer("tir", 0.0)
+	a_tire.emit(self, _tir_cadre(ballon.position, direction))
 	ballon.frapper(direction, puissance)
+
+
+# Vrai si un ballon parti de « depart » dans « direction » franchit la ligne de but adverse
+# entre les poteaux (sans tenir compte des rebonds ni du gardien).
+func _tir_cadre(depart: Vector2, direction: Vector2) -> bool:
+	if direction.x * sens <= 0.0:
+		return false  # le tir ne part pas vers le but adverse
+	var x_but := sens * Terrain.DEMI_LONGUEUR
+	var y_arrivee := depart.y + direction.y * (x_but - depart.x) / direction.x
+	return absf(y_arrivee) < Terrain.LARGEUR_BUT / 2.0
 
 
 # Animation de plongeon du gardien vers l'endroit où il a capté le ballon (simple dessin).

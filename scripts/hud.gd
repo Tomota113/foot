@@ -10,6 +10,10 @@ class_name Hud
 @onready var label_message: Label = $Message
 @onready var label_aide: Label = $Aide
 @onready var label_joueur: Label = $JoueurControle
+@onready var panneau_stats: ColorRect = $Stats
+@onready var stats_gauche: Label = $Stats/Gauche
+@onready var stats_intitules: Label = $Stats/Intitules
+@onready var stats_droite: Label = $Stats/Droite
 
 var noms := ["ROU", "BLE"]  # abréviations des deux équipes (données par main.gd)
 
@@ -44,3 +48,19 @@ func afficher_joueur(joueur: Joueur) -> void:
 		label_joueur.text = joueur.poste
 	else:
 		label_joueur.text = "#%d %s. %s · %s" % [joueur.numero, joueur.prenom.left(1), joueur.nom, joueur.poste]
+
+
+# Tableau des statistiques de fin de match : chaque ligne = [gauche, intitulé, droite].
+# Trois Labels côte à côte (une ligne de texte par statistique) suffisent à faire un tableau.
+func afficher_stats(lignes: Array) -> void:
+	var gauche := PackedStringArray()
+	var intitules := PackedStringArray()
+	var droite := PackedStringArray()
+	for ligne in lignes:
+		gauche.append(ligne[0])
+		intitules.append(ligne[1])
+		droite.append(ligne[2])
+	stats_gauche.text = "\n".join(gauche)
+	stats_intitules.text = "\n".join(intitules)
+	stats_droite.text = "\n".join(droite)
+	panneau_stats.visible = true

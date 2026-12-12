@@ -114,6 +114,11 @@ func _chance_arret(gardien: Joueur, vitesse: float) -> float:
 	return clampf(0.95 - (vitesse - seuil) / 600.0, 0.15, 0.95)
 
 
+# Dernier joueur à avoir touché le ballon : le porteur, sinon celui qui l'a frappé (ou null).
+func dernier_joueur() -> Joueur:
+	return porteur if porteur != null else dernier_frappeur
+
+
 # Pose le ballon arrêté à un endroit (coup d'envoi), sans porteur.
 func replacer(endroit: Vector2) -> void:
 	position = endroit
