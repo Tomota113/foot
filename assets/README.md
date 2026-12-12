@@ -1,6 +1,6 @@
 # Assets graphiques — Foot (Futsal 2D pixel art)
 
-Documentation des sprites finaux prêts pour Godot 4.7 (`assets/sprites/`), des sources brutes (`assets/raw/`) et du pipeline Python (`tools/process_sprites.py`).
+Documentation des sprites finaux prêts pour Godot 4.7 (`assets/sprites/`), des sources brutes (`assets/raw/`) et des scripts Python (`tools/process_sprites.py`, `tools/separer_maillot.py`).
 
 ## Inventaire des sprites finaux (`assets/sprites/`)
 
@@ -14,6 +14,14 @@ Tous les sprites partagent la palette maîtresse commune de 32 couleurs maximum 
 | `player_blue_run.png` | `96×24` | 4 | `24×24` | Transparent (RGBA, alpha 0/255) | Droite (`+X`) | 17 |
 | `goalkeeper_idle.png` | `48×24` | 2 | `24×24` | Transparent (RGBA, alpha 0/255) | Droite (`+X`) | 17 |
 | `goalkeeper_run.png` | `96×24` | 4 | `24×24` | Transparent (RGBA, alpha 0/255) | Droite (`+X`) | 22 |
+| `player_body_idle.png` | `48×24` | 2 | `24×24` | Transparent (RGBA, alpha 0/255) | Droite (`+X`) | 8 |
+| `player_kit_idle.png` | `48×24` | 2 | `24×24` | Transparent (RGBA, alpha 0/255) | Droite (`+X`) | 2 (gris clairs) |
+| `player_body_run.png` | `96×24` | 4 | `24×24` | Transparent (RGBA, alpha 0/255) | Droite (`+X`) | 14 |
+| `player_kit_run.png` | `96×24` | 4 | `24×24` | Transparent (RGBA, alpha 0/255) | Droite (`+X`) | 4 (gris clairs) |
+| `goalkeeper_body_idle.png` | `48×24` | 2 | `24×24` | Transparent (RGBA, alpha 0/255) | Droite (`+X`) | 15 |
+| `goalkeeper_kit_idle.png` | `48×24` | 2 | `24×24` | Transparent (RGBA, alpha 0/255) | Droite (`+X`) | 2 (gris clairs) |
+| `goalkeeper_body_run.png` | `96×24` | 4 | `24×24` | Transparent (RGBA, alpha 0/255) | Droite (`+X`) | 19 |
+| `goalkeeper_kit_run.png` | `96×24` | 4 | `24×24` | Transparent (RGBA, alpha 0/255) | Droite (`+X`) | 3 (gris clairs) |
 | `ball.png` | `48×12` | 4 | `12×12` | Transparent (RGBA, alpha 0/255) | 4 rotations (vue de dessus) | 6 |
 | `pitch.png` | `560×280` | 1 | `560×280` | Opaque (RGB) | Horizontal `2:1` (vue de dessus) | 8 |
 | `goal_left.png` | `16×48` | 1 | `16×48` | Transparent (RGBA, alpha 0/255) | Ouvert à droite (`+X`), filet à gauche (`-X`) | 3 |
@@ -67,6 +75,10 @@ Les sprites du terrain et des buts sont dimensionnés pour correspondre aux cons
     - `"run"` : 4 `AtlasTexture` de `24×24` (`x = 0, 24, 48, 72`) extraites de `*_run.png` (~8–10 FPS, boucle activée).
   - Orientation native : tous les sprites regardent vers la **droite (`+X`)**, ce qui correspond à `angle = 0` en Godot 2D (`sprite.rotation = direction.angle()`).
   - Raccourci alternatif avec `Sprite2D` : `hframes = 2` (ou `4`), `vframes = 1`, et incrémentation de `frame`.
+- **Coloration dynamique des maillots (`*_body_*` + `*_kit_*`)** :
+  - Utiliser deux nœuds `Sprite2D` (ou `AnimatedSprite2D`) superposés à la même position, même rotation et même `frame` : `body` dessous (`*_body_idle.png` / `*_body_run.png`, qui contient peau, cheveux, gants, crampons et contours noirs) et `kit` dessus (`*_kit_idle.png` / `*_kit_run.png`, en niveaux de gris clairs).
+  - Appliquer la couleur d'équipe (issue de `data/ligue_zemoria.json`) par modulation : `kit.modulate = couleur_equipe`.
+  - Les deux calques ne se chevauchent sur aucun pixel et leur union reconstitue exactement le sprite d'origine.
 - **Ballon (`ball.png`, `48×12`)** :
   - Utiliser un `AnimatedSprite2D` (4 `AtlasTexture` de `12×12` : `x = 0, 12, 24, 36`) ou un `Sprite2D` avec `hframes = 4`.
   - Avancer les frames proportionnellement à la vitesse de déplacement du ballon (et figer la frame courante quand le ballon est à l'arrêt).
@@ -78,4 +90,12 @@ Pour régénérer tous les sprites depuis `assets/raw/` avec les paramètres exa
 ```bash
 python3 tools/process_sprites.py batch
 python3 tools/process_sprites.py verify
+```
+
+### Séparation des calques de maillot (`tools/separer_maillot.py`)
+
+Pour générer les paires `*_body_*` et `*_kit_*` à partir de `player_red_*` et `goalkeeper_*` puis vérifier l'absence de chevauchement, l'union exacte et la recoloration par multiplication :
+
+```bash
+python3 tools/separer_maillot.py
 ```
