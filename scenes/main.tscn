@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://bfg71das2m1d3" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/terrain.tscn" id="2_terrain"]
 [ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="3_joueur"]
+[ext_resource type="PackedScene" path="res://scenes/ballon.tscn" id="4_ballon"]
 
 [node name="Main" type="Node2D" unique_id=1820947062]
 script = ExtResource("1_main")
@@ -14,3 +15,5 @@ script = ExtResource("1_main")
 [node name="Joueur" parent="." instance=ExtResource("3_joueur")]
 position = Vector2(-120, 0)
 est_controle = true
+
+[node name="Ballon" parent="." instance=ExtResource("4_ballon")]

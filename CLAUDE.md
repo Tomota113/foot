@@ -96,8 +96,8 @@ Physique du ballon maison (vitesse + frottement + rebond), pas de RigidBody2D.
 |---|---|---|
 | 1 | Mise en place du projet (dossiers, .gitignore, CLAUDE.md, scène vide) | ✅ validé |
 | 2 | Terrain futsal 40×20 m, lignes, buts, murs | ✅ validé |
-| 3 | Joueur contrôlé au clavier | ✅ fait, en attente de test |
-| 4 | Ballon : frottement, rebonds, conduite, tir | à faire |
+| 3 | Joueur contrôlé au clavier | ✅ commité, à tester par l'utilisateur |
+| 4 | Ballon : frottement, rebonds, conduite, tir | ✅ commité, à tester par l'utilisateur |
 | 5 | Équipes 5v5 (losange 1-2-1 + gardien), passe, changement de joueur | à faire |
 | 6 | IA de base (zones, pressing, porteur, gardien) | à faire |
 | 7 | Règles : buts, score, engagement, chrono 2×3 min, fin de match | à faire |
@@ -119,6 +119,23 @@ Physique du ballon maison (vitesse + frottement + rebond), pas de RigidBody2D.
   `stat_vitesse` (1-99 → vitesse max 140 + 1,4 × stat px/s, soit 5 à 10 m/s).
   Dessin : ombre, rond, point d'orientation, anneau jaune si contrôlé.
   Un joueur contrôlé est placé dans `main.tscn` en (-120, 0). Il peut entrer dans les buts.
+- **Étape 4** : `scenes/ballon.tscn` + `scripts/ballon.gd` (`class_name Ballon`), placé au
+  centre dans `main.tscn` (après le joueur : il est traité et dessiné après lui).
+  Physique maison avec `move_and_collide` : frottement `velocity *= 1 - 0.8 × delta`, arrêt sous
+  8 px/s, rebond `velocity.bounce(normale) × 0.7`. Dans un but (|x| > `DEMI_LONGUEUR`) : rebond × 0.1
+  et frottement 6 → le ballon reste dans le filet.
+  Conduite : `porteur` (Joueur ou null). Prise de balle si ballon < 450 px/s et joueur à moins de
+  19 px ; le ballon suit un point 18 px devant le porteur (60 % du chemin par image), perdu si
+  bloqué à plus de 40 px. Le frappeur ne peut pas reprendre le ballon pendant 0,3 s.
+  Tir (C) dans `joueur.gd` : puissance 450 + 4 × `stat_tir` px/s, écart d'angle aléatoire de 12°
+  (stat 1) à 2° (stat 99). Course à 90 % avec le ballon.
+  Groupes (définis dans les .tscn) : `joueurs`, `ballon`.
+
+## Couches de collision (physique 2D)
+- Couche 1 = murs (StaticBody2D du terrain, valeur par défaut).
+- Couche 2 = joueurs : `collision_layer = 2`, `collision_mask = 3` (murs + autres joueurs).
+- Couche 3 = ballon : `collision_layer = 4`, `collision_mask = 1` (murs seulement ; il traverse
+  les joueurs, la prise de balle est gérée par distance dans `ballon.gd`).
 
 ## Tester sans fenêtre (Claude)
 - Scripts de test temporaires (`extends SceneTree`, lancés avec `godot4 --headless --path . -s <script>`)

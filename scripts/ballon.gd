@@ -1,0 +1,86 @@
+class_name Ballon
+extends CharacterBody2D
+# Le ballon : physique maison (frottement + rebonds) et conduite de balle.
+# Quand un joueur le touche, il devient le « porteur » : le ballon reste collé devant ses pieds.
+
+const RAYON := 5.0
+const FROTTEMENT := 0.8  # part de la vitesse perdue par seconde (environ 80 %)
+const FROTTEMENT_FILET := 6.0  # dans le but, le ballon s'arrête presque aussitôt
+const VITESSE_ARRET := 8.0  # en dessous de cette vitesse (px/s), le ballon s'arrête net
+const COEF_REBOND := 0.7  # part de la vitesse gardée après un rebond sur un mur (70 %)
+const COEF_REBOND_FILET := 0.1  # le filet amortit presque tout
+const VITESSE_MAX_CONTROLE := 450.0  # au-dessus, le ballon va trop vite pour être contrôlé
+const DISTANCE_CONTROLE := Joueur.RAYON + RAYON + 4.0  # distance à laquelle on prend le ballon
+const DISTANCE_CONDUITE := Joueur.RAYON + RAYON + 3.0  # écart joueur-ballon pendant la conduite
+const DISTANCE_PERTE := 40.0  # si le ballon est bloqué loin du porteur (mur), il le perd
+const DELAI_REPRISE := 0.3  # secondes pendant lesquelles le frappeur ne peut pas reprendre le ballon
+
+var porteur: Joueur = null  # joueur qui a le ballon (null = ballon libre)
+var dernier_frappeur: Joueur = null
+var temps_depuis_frappe := 0.0
+
+
+func _physics_process(delta: float) -> void:
+	temps_depuis_frappe += delta
+	if porteur != null:
+		_suivre_porteur()
+	else:
+		_rouler(delta)
+		_chercher_porteur()
+
+
+# Ballon libre : il ralentit et rebondit sur les murs.
+func _rouler(delta: float) -> void:
+	var frottement := FROTTEMENT_FILET if est_dans_un_but() else FROTTEMENT
+	velocity *= maxf(0.0, 1.0 - frottement * delta)
+	if velocity.length() < VITESSE_ARRET:
+		velocity = Vector2.ZERO
+
+	# move_and_collide avance et s'arrête au premier obstacle touché (sinon renvoie null).
+	var collision := move_and_collide(velocity * delta)
+	if collision:
+		# Rebond « miroir » par rapport au mur, avec une perte de vitesse.
+		var coef := COEF_REBOND_FILET if est_dans_un_but() else COEF_REBOND
+		velocity = velocity.bounce(collision.get_normal()) * coef
+
+
+# Vrai si le ballon est derrière une ligne de but (donc dans un des deux buts).
+func est_dans_un_but() -> bool:
+	return absf(position.x) > Terrain.DEMI_LONGUEUR
+
+
+# Conduite de balle : le ballon rejoint vite un point juste devant le porteur.
+func _suivre_porteur() -> void:
+	var cible := porteur.position + porteur.orientation * DISTANCE_CONDUITE
+	# On parcourt 60 % du chemin à chaque image : le ballon suit sans téléporter.
+	# move_and_collide l'empêche de rentrer dans un mur.
+	move_and_collide((cible - position) * 0.6)
+	velocity = porteur.velocity
+	if position.distance_to(porteur.position) > DISTANCE_PERTE:
+		porteur = null
+
+
+# Un joueur assez proche d'un ballon assez lent en prend le contrôle.
+func _chercher_porteur() -> void:
+	if velocity.length() > VITESSE_MAX_CONTROLE:
+		return
+	for joueur: Joueur in get_tree().get_nodes_in_group("joueurs"):
+		if joueur == dernier_frappeur and temps_depuis_frappe < DELAI_REPRISE:
+			continue  # le frappeur ne reprend pas tout de suite son propre ballon
+		if position.distance_to(joueur.position) < DISTANCE_CONTROLE:
+			porteur = joueur
+			return
+
+
+# Appelée par un joueur pour tirer (et plus tard passer) : le ballon part dans la direction donnée.
+func frapper(direction: Vector2, vitesse: float) -> void:
+	dernier_frappeur = porteur
+	porteur = null
+	temps_depuis_frappe = 0.0
+	velocity = direction.normalized() * vitesse
+
+
+func _draw() -> void:
+	draw_circle(Vector2(1, 2), RAYON, Color(0, 0, 0, 0.3))  # ombre
+	draw_circle(Vector2.ZERO, RAYON, Color.WHITE)
+	draw_arc(Vector2.ZERO, RAYON, 0, TAU, 16, Color.BLACK, 1.5)
