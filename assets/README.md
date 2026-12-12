@@ -2,21 +2,47 @@
 
 Documentation des sprites au format `docs/direction_visuelle.md`, de l'archive de l'ancien lot vue de dessus et des scripts associés dans `tools/`.
 
-> **État actuel (blocage quota Nano Banana 3 — erreur 429 `RESOURCE_EXHAUSTED`)** :
-> Le quota Nano Banana 3 reste épuisé lors de la reprise de la mission (`2026-12-12T01:33:35Z`, réinitialisation annoncée dans `3h12m49s`).
-> Les 6 assets réalisables sans nouvelle génération Nano Banana (`terrain.png`, `ballon.png`, `ombre_ballon.png`, `ombre_joueur.png`, `but_gauche.png`, `but_droit.png`) sont prêts et validés par `tools/verifier_assets.py`.
-> Les sprites nécessitant Nano Banana 3 (joueurs, gardiens, `stade_fond.png`) ainsi que l'aperçu final (`apercu_3-4.png`) restent en attente de réinitialisation du quota.
+> **État actuel** : lot complet des assets vue 3/4 terminé et validé (`10 OK, 0 manquant(s), 0 échec(s)` via `python3 tools/verifier_assets.py`).
 
-## Fichiers prêts dans `assets/sprites/`
+## Fichiers dans `assets/sprites/`
 
 | Fichier | Taille | Grille / Frames | Point d'appui / repères | Fond / Alpha | Script producteur |
 |---|---|---|---|---|---|
-| `terrain.png` | `560×280` | 1 image | Origine haut-gauche `(0, 0)` | Opaque (RGB, 5 couleurs) | `tools/generer_terrain_et_base.py` |
-| `ballon.png` | `32×8` | 1 ligne × 4 frames (`8×8`), rotation continue | Centre bas / sol | Transparent (RGBA, alpha `0`/`255`, 3 couleurs) | `tools/generer_terrain_et_base.py` (depuis `assets/raw/ball_f0..f3.png`) |
+| `joueur_corps_1.png`, `_2`, `_3` | `96×216` | `4×9` (`24×24`), lignes 0–8 | `(12, 22)` par frame | Transparent (RGBA, alpha `0`/`255`, `11–12` couleurs, silhouettes identiques) | `tools/generer_personnages.py` (réf. `assets/raw/joueur_ref_3-4.png`) |
+| `joueur_maillot.png` | `96×216` | `4×9` (`24×24`), lignes 0–8 | `(12, 22)` par frame | Transparent (RGBA, `2` niveaux de gris clairs `222`/`255`) | `tools/generer_personnages.py` |
+| `joueur_short.png` | `96×216` | `4×9` (`24×24`), lignes 0–8 | `(12, 22)` par frame | Transparent (RGBA, `2` niveaux de gris clairs `222`/`255`) | `tools/generer_personnages.py` |
+| `gardien_corps_1.png`, `_2`, `_3` | `128×320` | `4×10` (`32×32`), lignes 0–9 | `(16, 29)` par frame | Transparent (RGBA, alpha `0`/`255`, `13–14` couleurs, gants inclus) | `tools/generer_personnages.py` (réf. `assets/raw/gardien_ref_3-4.png`) |
+| `gardien_maillot.png` | `128×320` | `4×10` (`32×32`), lignes 0–9 | `(16, 29)` par frame | Transparent (RGBA, `2` niveaux de gris clairs `222`/`255`) | `tools/generer_personnages.py` |
+| `gardien_short.png` | `128×320` | `4×10` (`32×32`), lignes 0–9 | `(16, 29)` par frame | Transparent (RGBA, `2` niveaux de gris clairs `222`/`255`) | `tools/generer_personnages.py` |
+| `stade_fond.png` | `640×360` | 1 image (tout l'écran) | Zone terrain `x 40..600, y 60..340` vert uni `#5d9435` | Opaque (RGB, `31` couleurs) | `tools/generer_stade_fond.py` (depuis `assets/raw/stade_fond_raw.png`) |
+| `terrain.png` | `560×280` | 1 image | Origine haut-gauche `(0, 0)` | Opaque (RGB, `5` couleurs) | `tools/generer_terrain_et_base.py` |
+| `ballon.png` | `32×8` | 1 ligne × 4 frames (`8×8`), rotation continue | Centre bas / sol | Transparent (RGBA, alpha `0`/`255`, `3` couleurs) | `tools/generer_terrain_et_base.py` (depuis `assets/raw/ball_f0..f3.png`) |
 | `ombre_ballon.png` | `8×4` | 1 image | Centre `(4, 2)` | Noir `(0, 0, 0)` à `40 %` (`alpha = 102/255`) | `tools/generer_terrain_et_base.py` |
 | `ombre_joueur.png` | `16×6` | 1 image | Centre `(8, 3)` | Noir `(0, 0, 0)` à `40 %` (`alpha = 102/255`) | `tools/generer_terrain_et_base.py` |
-| `but_gauche.png` | `20×72` | 1 image (vue 3/4, filet à gauche) | Pied poteau haut `(17, 26)`, pied poteau bas `(17, 68)` | Transparent (RGBA, alpha `0`/`255`, 6 couleurs) | `tools/generer_buts.py` |
-| `but_droit.png` | `20×72` | 1 image (vue 3/4, filet à droite) | Pied poteau haut `(2, 26)`, pied poteau bas `(2, 68)` | Transparent (RGBA, alpha `0`/`255`, 6 couleurs) | `tools/generer_buts.py` |
+| `but_gauche.png` | `20×72` | 1 image (vue 3/4, filet à gauche) | Pied poteau haut `(17, 26)`, pied poteau bas `(17, 68)` | Transparent (RGBA, alpha `0`/`255`, `6` couleurs) | `tools/generer_buts.py` |
+| `but_droit.png` | `20×72` | 1 image (vue 3/4, filet à droite) | Pied poteau haut `(2, 26)`, pied poteau bas `(2, 68)` | Transparent (RGBA, alpha `0`/`255`, `6` couleurs) | `tools/generer_buts.py` |
+
+### Ordre des animations (`joueur_*` et `gardien_*`)
+
+- **Ligne 0** : repos, face (`2` frames)
+- **Ligne 1** : repos, dos (`2` frames)
+- **Ligne 2** : repos, profil droit (`2` frames — retourner horizontalement dans Godot pour le profil gauche)
+- **Ligne 3** : course, face (`4` frames)
+- **Ligne 4** : course, dos (`4` frames)
+- **Ligne 5** : course, profil droit (`4` frames ; la frame `(5, 1)` sert aussi pour le tacle glissé)
+- **Ligne 6** : frappe, face (`3` frames)
+- **Ligne 7** : frappe, dos (`3` frames)
+- **Ligne 8** : frappe, profil droit (`3` frames)
+- **Ligne 9** (`gardien_*` uniquement) : plongeon vers la droite (`3` frames)
+
+Les 3 calques (`corps_i`, `maillot`, `short`) ont exactement la même grille, ne se chevauchent pas, et `corps_1..3` partagent la même silhouette totale (variantes de peau et de coiffure/barbiche). `maillot` et `short` sont en niveaux de gris clairs pour être teintés via `modulate`.
+
+### Repères de `stade_fond.png` (`640×360`)
+
+- **Bande haute (`y = 0..60`)** : ciel coucher de soleil, palmiers, château d'eau, tribunes animées avec drapeaux et banderoles fictives aux couleurs des clubs de Zémoria (aucun texte ni emblème réel).
+- **Zone du terrain (`x = 40..600, y = 60..340`)** : vert uni `#5d9435` `(93, 148, 53)` pour recevoir `terrain.png`.
+- **Côtés (`x = 0..40` et `x = 600..640`, `y = 60..340`)** : piste en terre/sable.
+- **Bande basse (`y = 340..360`)** : panneaux sans texte et muret en briques.
 
 ### Repères de `but_gauche.png` et `but_droit.png` (`20×72`, 14 px d'art = 1 m)
 
@@ -37,19 +63,9 @@ Documentation des sprites au format `docs/direction_visuelle.md`, de l'archive d
 - **Corners** : quarts de cercle de rayon `10 px` aux 4 coins.
 - **Intégration Godot** : `scale = Vector2(2, 2)` dans le monde (`1 px d'art = 2 px du monde`), placé entre `x = 40..600` et `y = 60..340` de la vue `640×360`.
 
-## Fichiers manquants (en attente de reset du quota Nano Banana 3)
+## Aperçu (`assets/apercu/`)
 
-Selon `docs/direction_visuelle.md` :
-
-1. **Joueurs de champ** (`96×216`, grille `4×9` de `24×24`, point d'appui `(12, 22)`, lignes 0–8 = repos/course/frappe × face/dos/profil droit) :
-   - `joueur_corps_1.png`, `joueur_corps_2.png`, `joueur_corps_3.png`
-   - `joueur_maillot.png`, `joueur_short.png`
-2. **Gardiens** (`128×320`, grille `4×10` de `32×32`, point d'appui `(16, 29)`, lignes 0–8 + ligne 9 = plongeon droit 3 frames) :
-   - `gardien_corps_1.png`, `gardien_corps_2.png`, `gardien_corps_3.png`
-   - `gardien_maillot.png`, `gardien_short.png`
-3. **Décor et aperçu** :
-   - `stade_fond.png` (`640×360`, zone terrain `x 40..600, y 60..340` vert uni, tribunes aux couleurs de `data/ligue_zemoria.json`)
-   - `assets/apercu/apercu_3-4.png` (`1280×720`, capture assemblée `×2` en nearest neighbor)
+- `assets/apercu/apercu_3-4.png` (`1280×720`, RGB opaque) : capture factice assemblée en `×2` nearest neighbor (`stade_fond.png`, `terrain.png`, `but_gauche.png`, `but_droit.png`, 10 joueurs des deux équipes `#C8102E`/`#FFFFFF` et `#0047AB`/`#FFD700`, gardiens distincts et ballon) par `tools/generer_apercu.py`.
 
 ## Archive de l'ancien lot vue de dessus (`assets/archive/vue_dessus/`)
 
