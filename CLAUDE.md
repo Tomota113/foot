@@ -90,8 +90,11 @@ docs/           direction visuelle et image de référence → Claude
 - Typage statique quand c'est simple (`var vitesse: float = 200.0`, `-> void`).
 - Commentaires en français, courts et clairs. Code simple, lisible par un débutant Godot :
   pas d'architecture compliquée.
-- Une étape à la fois. À la fin d'une étape : dire quoi tester, mettre à jour ce fichier,
-  attendre le retour, puis commit git avec un message clair (sans mention de Claude/IA).
+- Une étape à la fois. À la fin d'une étape : mettre à jour ce fichier, commit git avec un
+  message clair (sans mention de Claude/IA).
+- **Tests : c'est Claude qui les fait** (tests headless + captures). L'utilisateur ne veut pas de
+  liste de vérifications : il veut juste jouer. Claude lance le jeu pour lui
+  (`godot4 --path .` en arrière-plan) et lui donne seulement les touches et ce qui est nouveau.
 
 ## Direction visuelle (décidée le 12/12)
 - Cible : `docs/reference_visuelle_3-4.jpg` (vue 3/4, pixel art 16-bit, tribunes, couleurs chaudes).
