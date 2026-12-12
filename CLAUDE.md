@@ -78,6 +78,10 @@ AGY.md          rôle permanent d'agy → Claude
 ### Nuit du 12/12 (utilisateur absent)
 - Autorisé : piloter agy, coder les étapes 4 et 5 avec tests headless, commiter chaque étape
   avec la mention « à tester » ; l'utilisateur teste tout au réveil.
+- Bilan : étapes 4 et 5 codées, testées en headless et commitées ; données de la ligue, calques de
+  maillot et relectures 2 à 5 faits par agy et commités à part. Relecture 5 : aucun point.
+  agy n'a pas `godot4` dans son environnement : ses relectures sont statiques (lecture du code).
+- Prochaine étape : l'utilisateur teste les étapes 3, 4 et 5 dans Godot, puis étape 6 (IA).
 
 ## Conventions
 - Fichiers et dossiers en `snake_case` (`ball.gd`, `main.tscn`), un script par scène en général.
