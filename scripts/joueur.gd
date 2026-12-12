@@ -31,7 +31,8 @@ const COULEUR_CHAUSSURES := Color("15151a")
 @export_range(1, 99) var stat_defense := 70
 @export_range(1, 99) var stat_gardien := 20
 
-var equipe := 0  # 0 = équipe de gauche (humain), 1 = équipe de droite
+var equipe := 0  # 0 = équipe de l'humain (à gauche en 1re mi-temps), 1 = l'autre équipe
+var sens := 1.0  # sens d'attaque : +1 vers la droite, -1 vers la gauche
 var poste := "ALA"  # GB, FIX, ALA ou PIV (voir data/README.md)
 var orientation := Vector2.RIGHT  # direction dans laquelle le joueur regarde
 var ballon: Ballon  # le ballon du match, retrouvé grâce à son groupe
@@ -89,9 +90,9 @@ func a_le_ballon() -> bool:
 	return ballon != null and ballon.porteur == self
 
 
-# +1 si l'équipe attaque vers la droite (équipe 0), -1 sinon.
+# +1 si le joueur attaque vers la droite, -1 vers la gauche (main.gd l'inverse à la mi-temps).
 func sens_attaque() -> float:
-	return 1.0 if equipe == 0 else -1.0
+	return sens
 
 
 # Près du porteur adverse, on tente de lui prendre le ballon (pas au gardien qui l'a en main).
@@ -183,3 +184,11 @@ func _draw() -> void:
 		draw_rect(Rect2(-6, -39, 12, 3), COULEUR_CHEVEUX)
 	# Petit point blanc au sol qui montre où le joueur regarde
 	draw_circle(orientation * 14, 2, Color.WHITE)
+
+
+# Remet le joueur à sa place dans la formation, à l'arrêt, tourné vers le but adverse.
+func replacer() -> void:
+	position = position_base
+	velocity = Vector2.ZERO
+	orientation = Vector2(sens, 0)
+	delai_tacle = 0.0

@@ -110,6 +110,15 @@ func _chance_arret(gardien: Joueur, vitesse: float) -> float:
 	return clampf(0.95 - (vitesse - seuil) / 400.0, 0.15, 0.95)
 
 
+# Pose le ballon arrêté à un endroit (coup d'envoi), sans porteur.
+func replacer(endroit: Vector2) -> void:
+	position = endroit
+	velocity = Vector2.ZERO
+	porteur = null
+	dernier_frappeur = null
+	gardien_deja_essaye = null
+
+
 # Change de porteur tout de suite (tacle) : la protection contre les tacles démarre à cet instant,
 # même pour les joueurs traités plus tard dans la même image.
 func changer_porteur(nouveau: Joueur) -> void:

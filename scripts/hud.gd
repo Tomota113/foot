@@ -1,0 +1,37 @@
+extends CanvasLayer
+class_name Hud
+# Affichage par-dessus le match : bandeau du score, chrono, gros messages (BUT !, MI-TEMPS…).
+# Un CanvasLayer est dessiné au-dessus du jeu et ne bouge pas avec la caméra.
+
+@onready var label_score: Label = $Bandeau/Score
+@onready var label_chrono: Label = $Bandeau/Chrono
+@onready var couleur_gauche: ColorRect = $Bandeau/CouleurGauche
+@onready var couleur_droite: ColorRect = $Bandeau/CouleurDroite
+@onready var label_message: Label = $Message
+@onready var label_aide: Label = $Aide
+
+var noms := ["ROU", "BLE"]  # abréviations des deux équipes (le JSON les donnera à l'étape 8)
+
+
+func regler_equipes(noms_equipes: Array, couleurs: Array) -> void:
+	noms = noms_equipes
+	couleur_gauche.color = couleurs[0]
+	couleur_droite.color = couleurs[1]
+
+
+func afficher_score(score: Array) -> void:
+	label_score.text = "%s  %d - %d  %s" % [noms[0], score[0], score[1], noms[1]]
+
+
+# periode : 1 ou 2 ; secondes : temps restant dans la mi-temps.
+func afficher_chrono(periode: int, secondes: float) -> void:
+	var s := ceili(secondes)
+	label_chrono.text = "%s MT  %d:%02d" % ["1re" if periode == 1 else "2e", s / 60, s % 60]
+
+
+# Gros texte au milieu de l'écran ; texte vide = rien. « aide » = petite ligne en dessous.
+func afficher_message(texte: String, aide: String = "") -> void:
+	label_message.text = texte
+	label_message.visible = texte != ""
+	label_aide.text = aide
+	label_aide.visible = aide != ""

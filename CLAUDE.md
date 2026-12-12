@@ -138,7 +138,7 @@ Physique du ballon maison (vitesse + frottement + rebond), pas de RigidBody2D.
 | 5 | Équipes 5v5 (losange 1-2-1 + gardien), passe, changement de joueur | ✅ commité, à tester par l'utilisateur |
 | 5b | Look 3/4 : sprites d'agy (3/4) + intégration (résolution 640×360, tri par profondeur) | en partie : rendu 3/4 en place avec formes provisoires ; joueurs, gardiens, buts et fond d'agy en attente (quota Nano Banana) |
 | 6 | IA de base (zones, pressing, porteur, gardien) | ✅ commité, à tester par l'utilisateur |
-| 7 | Règles : buts, score, engagement, chrono 2×3 min, fin de match | à faire |
+| 7 | Règles : buts, score, engagement, chrono 2×3 min, fin de match | ✅ commité, à tester par l'utilisateur |
 | 8 | Stats JSON (`data/ligue_<id>.json`, produit par agy) qui influencent le jeu | à faire |
 
 ## Journal d'avancement
@@ -213,6 +213,17 @@ Physique du ballon maison (vitesse + frottement + rebond), pas de RigidBody2D.
   Relecture 5b + 6 (agy) : 3 🟠 corrigés — `Ballon.changer_porteur()` démarre la protection au moment
   du tacle ; le gardien ne « sort » pas sur un tir (il l'anticipe) ; une ligne de passe part 20 px
   devant le passeur (un presseur derrière lui ne bloque plus toutes les passes).
+- **Étape 7** : `main.gd` = déroulement du match avec `enum Etat { ENGAGEMENT, JEU, BUT, MI_TEMPS, FIN }`.
+  Pendant les pauses (1 s avant l'engagement, 2,5 s après un but, 3 s à la mi-temps) le nœud `Objets`
+  passe en `process_mode = DISABLED` (joueurs et ballon figés) et le chrono s'arrête. But = ballon
+  derrière une ligne de but (`ballon.est_dans_un_but()`) ; l'équipe qui encaisse engage (son pivot
+  placé derrière le ballon au centre, avec le ballon). Chrono 2 × 3 min décompté par mi-temps.
+  Mi-temps : changement de côté (`Joueur.sens` inversé, `position_base.x` en miroir) ;
+  `sens_attaque()` renvoie `sens`. Fin : écran de résultat, Entrée = `reload_current_scene()`.
+  `Joueur.replacer()`, `Ballon.replacer(endroit)`. HUD : `scenes/hud.tscn` + `scripts/hud.gd`
+  (`class_name Hud`, CanvasLayer) : bandeau score + chrono + pastilles de couleur, gros message
+  central + ligne d'aide. Noms provisoires « ROU » / « BLE ». `project.godot` :
+  `gui/theme/default_font_antialiasing = 0` (texte net, pixel art).
 
 ## Couches de collision (physique 2D)
 - Couche 1 = murs (StaticBody2D du terrain, valeur par défaut).
