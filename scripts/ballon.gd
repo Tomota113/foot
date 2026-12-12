@@ -103,11 +103,11 @@ func _chercher_porteur() -> void:
 			porteur = joueur
 
 
-# Chance d'arrêt : 95 % pour un tir lent ; elle baisse de 1 % tous les 4 px/s au-dessus du seuil
-# du gardien (350 + 3 × stat_gardien), sans descendre sous 15 %.
+# Chance d'arrêt : 95 % pour un tir lent ; elle baisse de 1 % tous les 6 px/s au-dessus du seuil
+# du gardien (400 + 3 × stat_gardien), sans descendre sous 15 %.
 func _chance_arret(gardien: Joueur, vitesse: float) -> float:
-	var seuil := 350.0 + 3.0 * gardien.stat_gardien
-	return clampf(0.95 - (vitesse - seuil) / 400.0, 0.15, 0.95)
+	var seuil := 400.0 + 3.0 * gardien.stat_gardien
+	return clampf(0.95 - (vitesse - seuil) / 600.0, 0.15, 0.95)
 
 
 # Pose le ballon arrêté à un endroit (coup d'envoi), sans porteur.

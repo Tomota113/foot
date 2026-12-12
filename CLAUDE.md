@@ -139,7 +139,7 @@ Physique du ballon maison (vitesse + frottement + rebond), pas de RigidBody2D.
 | 5b | Look 3/4 : sprites d'agy (3/4) + intégration (résolution 640×360, tri par profondeur) | en partie : rendu 3/4 en place avec formes provisoires ; joueurs, gardiens, buts et fond d'agy en attente (quota Nano Banana) |
 | 6 | IA de base (zones, pressing, porteur, gardien) | ✅ commité, à tester par l'utilisateur |
 | 7 | Règles : buts, score, engagement, chrono 2×3 min, fin de match | ✅ commité, à tester par l'utilisateur |
-| 8 | Stats JSON (`data/ligue_<id>.json`, produit par agy) qui influencent le jeu | à faire |
+| 8 | Stats JSON (`data/ligue_<id>.json`, produit par agy) qui influencent le jeu | ✅ commité, à tester par l'utilisateur |
 
 ## Journal d'avancement
 - **Étape 1** : projet créé. Scène principale `scenes/main.tscn` (Node2D + Label de test),
@@ -200,10 +200,10 @@ Physique du ballon maison (vitesse + frottement + rebond), pas de RigidBody2D.
   suit le ballon (y × 0,35), anticipe les tirs, sort sur les ballons libres à moins de 4 m, relance
   après 0,8 s (ou dégage s'il n'y a personne).
   Tacles (`joueur.gd`, humain compris, automatiques) : à moins de 24 px du porteur adverse, toutes
-  les 1 s, chance 25 % + (défense − vitesse du porteur)/150 (5 à 70 %) ; porteur protégé 0,5 s
+  les 1 s, chance 25 % + (défense − vitesse du porteur)/300 (5 à 70 %) ; porteur protégé 0,5 s
   après une prise ; le taclé ne peut pas retacler tout de suite. Le gardien n'est pas taclable.
-  Arrêts (`ballon.gd`) : un seul essai par gardien et par tir, chance 95 % − (vitesse − (350 +
-  3 × stat_gardien))/400 (15 à 95 %), portée +12 px. Nouvelles stats : `stat_defense`,
+  Arrêts (`ballon.gd`) : un seul essai par gardien et par tir, chance 95 % − (vitesse − (400 +
+  3 × stat_gardien))/600 (15 à 95 %), portée +12 px. Nouvelles stats : `stat_defense`,
   `stat_gardien` (GB à 75 en attendant le JSON). `main.gd` : `humain_joue` (false = IA contre IA),
   le contrôle ne passe jamais au gardien, et **l'équipe traitée en premier alterne à chaque image**
   (`process_physics_priority` 1/2, ballon à 10) : sinon l'équipe traitée en second gagnait 2 fois
@@ -224,6 +224,17 @@ Physique du ballon maison (vitesse + frottement + rebond), pas de RigidBody2D.
   (`class_name Hud`, CanvasLayer) : bandeau score + chrono + pastilles de couleur, gros message
   central + ligne d'aide. Noms provisoires « ROU » / « BLE ». `project.godot` :
   `gui/theme/default_font_antialiasing = 0` (texte net, pixel art).
+- **Étape 8** : `scripts/ligue.gd` (`class_name Ligue`, `static`) : `charger(chemin)` (FileAccess +
+  `JSON.parse_string`, Dictionary vide + `push_error` si erreur) et `titulaires(equipe, postes)`.
+  `main.gd` tire au hasard 2 équipes de `data/ligue_zemoria.json` (l'humain joue la première) :
+  abréviations dans le HUD, stats des 5 titulaires (vitesse, passe, tir, défense, gardien), prénom,
+  nom, numéro (`Joueur.prenom/nom/numero`). Maillot = couleur principale, short = secondaire,
+  inversés si la principale se confond avec la pelouse ou avec le maillot adverse (écart RVB < 0,45).
+  Gardiens : première couleur de `COULEURS_GARDIENS` assez différente des deux maillots et de
+  l'autre gardien. HUD : nom du joueur contrôlé en bas à gauche. Sans ligue : couleurs et stats
+  par défaut. Réglages après essais (stats très étagées dans la ligue, KOM 82 de moyenne → DAB 57) :
+  arrêts du gardien et tacles moins sensibles aux stats. Banc d'essai (10 matchs IA) : ~3,5 buts
+  par match, l'équipe la plus forte gagne le plus souvent, surprises possibles.
 
 ## Couches de collision (physique 2D)
 - Couche 1 = murs (StaticBody2D du terrain, valeur par défaut).

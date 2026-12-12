@@ -15,10 +15,14 @@ const FORMATION := [
 	{"poste": "ALA", "place": Vector2(-7.0, 6.0)},
 	{"poste": "PIV", "place": Vector2(-3.5, 0.0)},
 ]
-# Couleurs provisoires (les vraies couleurs des clubs viendront du JSON à l'étape 8).
+const CHEMIN_LIGUE := "res://data/ligue_zemoria.json"
+# Couleurs de secours si la ligue ne se charge pas. Gardiens : couleurs vives, on prend pour
+# chaque gardien la première assez différente des deux équipes.
 const COULEURS_MAILLOTS := [Color("c8102e"), Color("0047ab")]
 const COULEURS_SHORTS := [Color("ffffff"), Color("ffd700")]
-const COULEURS_GARDIENS := [Color("f2c230"), Color("39d98a")]
+const COULEURS_GARDIENS := [Color("39d98a"), Color("f2c230"), Color("ff4fa3"), Color("8a4fff"), Color("15151a")]
+const COULEUR_PELOUSE := Color("4f9a3a")
+const ECART_COULEUR_MIN := 0.45  # en dessous, deux couleurs se confondent à l'écran
 const COULEURS_PEAU := [Color("8d5524"), Color("5c3a1e"), Color("c68642"), Color("3d2314"), Color("a0662f")]
 
 # Déroulement du match. Un « enum » donne des noms à des nombres : Etat.JEU vaut 1, etc.
@@ -27,7 +31,6 @@ const DUREE_MI_TEMPS := 180.0  # secondes de jeu par mi-temps (2 × 3 min)
 const PAUSE_ENGAGEMENT := 1.0  # tout est figé un instant avant le coup d'envoi
 const PAUSE_BUT := 2.5
 const PAUSE_MI_TEMPS := 3.0
-const NOMS_EQUIPES := ["ROU", "BLE"]  # provisoire : le JSON donnera les vrais noms (étape 8)
 
 # @onready : la variable est remplie juste avant _ready(), quand les nœuds enfants existent.
 @onready var ballon: Ballon = $Objets/Ballon
@@ -44,19 +47,68 @@ var minuteur := 0.0  # temps restant de la pause en cours (engagement, but, mi-t
 var periode := 1  # 1re ou 2e mi-temps
 var temps_restant := DUREE_MI_TEMPS  # le chrono s'arrête pendant les pauses, comme en futsal
 var score := [0, 0]
+var noms_equipes := ["ROU", "BLE"]  # abréviations, remplacées par celles de la ligue
+var maillots := COULEURS_MAILLOTS.duplicate()
+var shorts := COULEURS_SHORTS.duplicate()
 
 
 func _ready() -> void:
+	# Deux équipes de la ligue tirées au hasard (l'humain joue la première).
+	var donnees_equipes := [{}, {}]
+	var ligue := Ligue.charger(CHEMIN_LIGUE)
+	if not ligue.is_empty():
+		var equipes: Array = ligue["equipes"].duplicate()
+		equipes.shuffle()
+		donnees_equipes = [equipes[0], equipes[1]]
+		_choisir_couleurs(donnees_equipes)
 	for equipe in 2:
-		_creer_equipe(equipe)
-	hud.regler_equipes(NOMS_EQUIPES, COULEURS_MAILLOTS)
+		_creer_equipe(equipe, donnees_equipes[equipe])
+	hud.regler_equipes(noms_equipes, maillots)
 	hud.afficher_score(score)
 	hud.afficher_chrono(periode, temps_restant)
 	_preparer_engagement(0)
 	hud.afficher_message("COUP D'ENVOI")
 
 
-func _creer_equipe(equipe: int) -> void:
+# Maillot = couleur principale du club, short = secondaire. Si la principale se confond avec
+# la pelouse ou avec le maillot adverse, l'équipe joue avec sa couleur secondaire.
+func _choisir_couleurs(donnees_equipes: Array) -> void:
+	for equipe in 2:
+		var club: Dictionary = donnees_equipes[equipe]
+		noms_equipes[equipe] = club["abreviation"]
+		maillots[equipe] = Color(club["couleurs"]["principale"])
+		shorts[equipe] = Color(club["couleurs"]["secondaire"])
+		var confondu := _ecart(maillots[equipe], COULEUR_PELOUSE) < ECART_COULEUR_MIN
+		if equipe == 1:
+			confondu = confondu or _ecart(maillots[1], maillots[0]) < ECART_COULEUR_MIN
+		if confondu:
+			var echange: Color = maillots[equipe]
+			maillots[equipe] = shorts[equipe]
+			shorts[equipe] = echange
+
+
+# Écart entre deux couleurs (distance entre leurs composantes rouge, vert, bleu).
+func _ecart(a: Color, b: Color) -> float:
+	return Vector3(a.r - b.r, a.g - b.g, a.b - b.b).length()
+
+
+func _couleur_gardien(deja_prises: Array) -> Color:
+	for couleur: Color in COULEURS_GARDIENS:
+		var libre := true
+		for autre: Color in deja_prises:
+			if _ecart(couleur, autre) < ECART_COULEUR_MIN:
+				libre = false
+		if libre:
+			return couleur
+	return COULEURS_GARDIENS[0]
+
+
+# « club » : les données JSON de l'équipe (vide = joueurs par défaut, stats à 70).
+func _creer_equipe(equipe: int, club: Dictionary) -> void:
+	var postes := []
+	for case in FORMATION:
+		postes.append(case["poste"])
+	var fiches := Ligue.titulaires(club, postes) if not club.is_empty() else []
 	for i in FORMATION.size():
 		var case: Dictionary = FORMATION[i]
 		# instantiate() crée une copie de la scène joueur.tscn, qu'on règle puis qu'on ajoute à l'arbre.
@@ -67,13 +119,20 @@ func _creer_equipe(equipe: int) -> void:
 		var place: Vector2 = case["place"] * Terrain.PX_PAR_METRE
 		place.x *= joueur.sens  # l'équipe de droite prend les places en miroir
 		joueur.position_base = place
-		if joueur.poste == "GB":
+		if not fiches.is_empty():
+			_appliquer_fiche(joueur, fiches[i])
+		elif joueur.poste == "GB":
 			joueur.stat_gardien = 75
-			joueur.couleur_maillot = COULEURS_GARDIENS[equipe]
+		if joueur.poste == "GB":
+			# Gardien : une couleur différente des deux équipes et de l'autre gardien.
+			var prises := maillots.duplicate()
+			if equipe == 1:
+				prises.append(_joueur_au_poste(0, "GB").couleur_maillot)
+			joueur.couleur_maillot = _couleur_gardien(prises)
 			joueur.couleur_short = Color("15151a")
 		else:
-			joueur.couleur_maillot = COULEURS_MAILLOTS[equipe]
-			joueur.couleur_short = COULEURS_SHORTS[equipe]
+			joueur.couleur_maillot = maillots[equipe]
+			joueur.couleur_short = shorts[equipe]
 		joueur.couleur_peau = COULEURS_PEAU[(i + equipe * 2) % COULEURS_PEAU.size()]
 		conteneur_joueurs.add_child(joueur)
 
@@ -100,6 +159,19 @@ func _physics_process(delta: float) -> void:
 				get_tree().reload_current_scene()
 
 
+# Recopie la fiche JSON d'un joueur (nom, numéro, stats 1-99) dans le Joueur.
+func _appliquer_fiche(joueur: Joueur, fiche: Dictionary) -> void:
+	joueur.prenom = fiche["prenom"]
+	joueur.nom = fiche["nom"]
+	joueur.numero = int(fiche["numero"])
+	var stats: Dictionary = fiche["stats"]
+	joueur.stat_vitesse = int(stats["vitesse"])
+	joueur.stat_passe = int(stats["passe"])
+	joueur.stat_tir = int(stats["tir"])
+	joueur.stat_defense = int(stats["defense"])
+	joueur.stat_gardien = int(stats["gardien"])
+
+
 # Tout le monde à sa place, ballon au centre, et le pivot de « equipe » prêt à engager.
 func _preparer_engagement(equipe: int) -> void:
 	for joueur: Joueur in conteneur_joueurs.get_children():
@@ -119,7 +191,7 @@ func _but() -> void:
 	var marqueur := 0 if _joueur_au_poste(0, "PIV").sens == sens_du_but else 1
 	score[marqueur] += 1
 	hud.afficher_score(score)
-	hud.afficher_message("BUT !", "%s  %d - %d  %s" % [NOMS_EQUIPES[0], score[0], score[1], NOMS_EQUIPES[1]])
+	hud.afficher_message("BUT !", "%s  %d - %d  %s" % [noms_equipes[0], score[0], score[1], noms_equipes[1]])
 	_changer_etat(Etat.BUT, PAUSE_BUT)
 
 
@@ -130,9 +202,9 @@ func _fin_de_periode() -> void:
 	else:
 		var resultat := "MATCH NUL"
 		if score[0] != score[1]:
-			resultat = "VICTOIRE " + NOMS_EQUIPES[0 if score[0] > score[1] else 1]
+			resultat = "VICTOIRE " + noms_equipes[0 if score[0] > score[1] else 1]
 		hud.afficher_message("FIN DU MATCH", "%s  %d - %d  %s   ·   %s   ·   Entrée : rejouer" \
-				% [NOMS_EQUIPES[0], score[0], score[1], NOMS_EQUIPES[1], resultat])
+				% [noms_equipes[0], score[0], score[1], noms_equipes[1], resultat])
 		_changer_etat(Etat.FIN, 0.0)
 
 
@@ -217,3 +289,4 @@ func _controler(joueur: Joueur) -> void:
 		joueur_controle.est_controle = false
 	joueur_controle = joueur
 	joueur_controle.est_controle = true
+	hud.afficher_joueur(joueur)

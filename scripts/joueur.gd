@@ -31,6 +31,9 @@ const COULEUR_CHAUSSURES := Color("15151a")
 @export_range(1, 99) var stat_defense := 70
 @export_range(1, 99) var stat_gardien := 20
 
+var prenom := ""
+var nom := ""
+var numero := 0
 var equipe := 0  # 0 = équipe de l'humain (à gauche en 1re mi-temps), 1 = l'autre équipe
 var sens := 1.0  # sens d'attaque : +1 vers la droite, -1 vers la gauche
 var poste := "ALA"  # GB, FIX, ALA ou PIV (voir data/README.md)
@@ -96,7 +99,8 @@ func sens_attaque() -> float:
 
 
 # Près du porteur adverse, on tente de lui prendre le ballon (pas au gardien qui l'a en main).
-# Chance de réussite : 25 % de base, plus si notre défense dépasse sa vitesse (entre 5 et 70 %).
+# Chance de réussite : 25 % de base, + 1 % tous les 3 points de défense au-dessus de sa vitesse
+# (entre 5 et 70 %).
 func _tenter_tacle(delta: float) -> void:
 	delai_tacle -= delta
 	var porteur := ballon.porteur
@@ -107,7 +111,7 @@ func _tenter_tacle(delta: float) -> void:
 	if position.distance_to(porteur.position) > DISTANCE_TACLE:
 		return
 	delai_tacle = DELAI_ENTRE_TACLES
-	var chance := clampf(0.25 + (stat_defense - porteur.stat_vitesse) / 150.0, 0.05, 0.7)
+	var chance := clampf(0.25 + (stat_defense - porteur.stat_vitesse) / 300.0, 0.05, 0.7)
 	if randf() < chance:
 		ballon.changer_porteur(self)
 		porteur.delai_tacle = DELAI_ENTRE_TACLES  # le joueur taclé ne peut pas retacler tout de suite

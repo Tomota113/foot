@@ -9,8 +9,9 @@ class_name Hud
 @onready var couleur_droite: ColorRect = $Bandeau/CouleurDroite
 @onready var label_message: Label = $Message
 @onready var label_aide: Label = $Aide
+@onready var label_joueur: Label = $JoueurControle
 
-var noms := ["ROU", "BLE"]  # abréviations des deux équipes (le JSON les donnera à l'étape 8)
+var noms := ["ROU", "BLE"]  # abréviations des deux équipes (données par main.gd)
 
 
 func regler_equipes(noms_equipes: Array, couleurs: Array) -> void:
@@ -35,3 +36,11 @@ func afficher_message(texte: String, aide: String = "") -> void:
 	label_message.visible = texte != ""
 	label_aide.text = aide
 	label_aide.visible = aide != ""
+
+
+# Nom du joueur contrôlé, en bas à gauche (« #7 B. Sankolo · ALA »).
+func afficher_joueur(joueur: Joueur) -> void:
+	if joueur.nom == "":
+		label_joueur.text = joueur.poste
+	else:
+		label_joueur.text = "#%d %s. %s · %s" % [joueur.numero, joueur.prenom.left(1), joueur.nom, joueur.poste]
