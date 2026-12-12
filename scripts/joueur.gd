@@ -1,6 +1,6 @@
 class_name Joueur
 extends CharacterBody2D
-# Un joueur de futsal. Dessiné en 3/4 avec des formes simples, en attendant les sprites d'agy.
+# Un joueur de futsal, dessiné en 3/4 avec les sprites d'agy (formes simples s'ils manquent).
 # Sa position (0, 0) est celle de ses PIEDS : la collision (un cercle) est au sol.
 # S'il est contrôlé, il obéit aux flèches, passe avec X et tire avec C ;
 # sinon c'est l'IA qui le dirige (voir ia.gd). Tout joueur proche du porteur adverse tente un tacle.
@@ -26,6 +26,13 @@ const DUREE_AU_SOL := 0.45
 const TEXTURE_OMBRE := preload("res://assets/sprites/ombre_joueur.png")
 const COULEUR_CHEVEUX := Color("1c1410")
 const COULEUR_CHAUSSURES := Color("15151a")
+const DUREE_FRAPPE := 0.24  # durée de l'animation de frappe (passe ou tir)
+const DUREE_PLONGEON := 0.45  # durée de l'animation de plongeon du gardien (sur un arrêt)
+const ART := 2.0  # 1 pixel d'art = 2 pixels du monde
+
+# Sprites d'agy, chargés une seule fois pour tous les joueurs (variable « static » = partagée).
+# Clé "joueur" ou "gardien" → Dictionary (vide si les fichiers n'existent pas encore).
+static var _sprites := {}
 
 # Variables réglables dans l'Inspecteur de Godot, pour chaque joueur.
 @export var couleur_maillot := Color("d23c3c")
@@ -51,6 +58,11 @@ var temps_reflexion := randf() * IA.TEMPS_REFLEXION  # minuteur des décisions d
 var delai_tacle := 0.0
 var glissade := 0.0  # temps restant de la glissade en cours
 var au_sol := 0.0  # temps restant au sol après une glissade (on ne bouge pas)
+var variante_corps := randi() % 3  # 0, 1 ou 2 : teinte de peau et coiffure (joueur_corps_1 à 3)
+var temps_anim := 0.0  # horloge des animations
+var frappe := 0.0  # temps restant de l'animation de frappe
+var plongeon := 0.0  # temps restant de l'animation de plongeon (gardien)
+var cote_plongeon := 1.0  # +1 = plongeon vers la droite de l'écran, -1 = vers la gauche
 
 
 func _ready() -> void:
@@ -59,6 +71,9 @@ func _ready() -> void:
 
 # Appelée à chaque pas de physique (60 fois par seconde). delta = durée du pas en secondes.
 func _physics_process(delta: float) -> void:
+	temps_anim += delta
+	frappe = maxf(frappe - delta, 0.0)
+	plongeon = maxf(plongeon - delta, 0.0)
 	if glissade > 0.0 or au_sol > 0.0:
 		_glisser(delta)
 		return
@@ -173,8 +188,16 @@ func tirer() -> void:
 	# Imprécision : petit écart d'angle au hasard, de 12° (stat 1) à 2° (stat 99).
 	var ecart_max := deg_to_rad(lerpf(12.0, 2.0, stat_tir / 99.0))
 	var direction := orientation.rotated(randf_range(-ecart_max, ecart_max))
+	frappe = DUREE_FRAPPE
 	Sons.jouer("tir", 0.0)
 	ballon.frapper(direction, puissance)
+
+
+# Animation de plongeon du gardien vers l'endroit où il a capté le ballon (simple dessin).
+func plonger(vers: Vector2) -> void:
+	plongeon = DUREE_PLONGEON
+	cote_plongeon = 1.0 if vers.x >= position.x else -1.0
+	queue_redraw()
 
 
 # Passe vers « receveur » s'il est donné (IA), sinon vers le coéquipier visé avec l'orientation
@@ -192,6 +215,7 @@ func passer(receveur: Joueur = null) -> void:
 	var vitesse := minf(distance * Ballon.FROTTEMENT + VITESSE_ARRIVEE_PASSE, VITESSE_MAX_PASSE)
 	# Imprécision : de 8° (stat 1) à 1° (stat 99).
 	var ecart_max := deg_to_rad(lerpf(8.0, 1.0, stat_passe / 99.0))
+	frappe = DUREE_FRAPPE
 	Sons.jouer("passe", -6.0)
 	ballon.frapper(direction.rotated(randf_range(-ecart_max, ecart_max)), vitesse)
 
@@ -214,13 +238,91 @@ func _choisir_receveur() -> Joueur:
 	return meilleur
 
 
-# Silhouette provisoire en 3/4 (en pixels du monde : 2 px = 1 pixel d'art), pieds en (0, 0).
+# Dessin du joueur, pieds en (0, 0) : ombre, repère de contrôle, puis le corps.
 func _draw() -> void:
 	draw_texture_rect(TEXTURE_OMBRE, Rect2(-16, -6, 32, 12), false)
 	# Repère de contrôle : un triangle blanc sous les pieds, comme dans les jeux rétro
 	if est_controle:
 		draw_colored_polygon(PackedVector2Array([Vector2(0, 8), Vector2(-6, 17), Vector2(6, 17)]), Color.BLACK)
 		draw_colored_polygon(PackedVector2Array([Vector2(0, 10), Vector2(-4, 16), Vector2(4, 16)]), Color.WHITE)
+	var sprites := _sprites_du_poste()
+	if sprites.is_empty():
+		_dessiner_silhouette()
+	else:
+		_dessiner_sprite(sprites)
+
+
+# Charge (une seule fois) les calques « prefixe »_corps_1..3, _maillot et _short.
+# Renvoie un Dictionary vide si un fichier manque.
+func _sprites_du_poste() -> Dictionary:
+	var prefixe := "gardien" if poste == "GB" else "joueur"
+	if not _sprites.has(prefixe):
+		var dossier := "res://assets/sprites/" + prefixe
+		var noms := [dossier + "_corps_1.png", dossier + "_corps_2.png", dossier + "_corps_3.png",
+				dossier + "_maillot.png", dossier + "_short.png"]
+		var textures := []
+		for chemin in noms:
+			if not ResourceLoader.exists(chemin):
+				_sprites[prefixe] = {}
+				return {}
+			textures.append(load(chemin))
+		# Taille d'une case et point d'appui (pieds) dans la case : voir docs/direction_visuelle.md.
+		var gardien := prefixe == "gardien"
+		_sprites[prefixe] = {
+			"corps": textures.slice(0, 3),
+			"maillot": textures[3],
+			"short": textures[4],
+			"taille": 32.0 if gardien else 24.0,
+			"appui": Vector2(16, 29) if gardien else Vector2(12, 22),
+		}
+	return _sprites[prefixe]
+
+
+# Dessine la bonne case de la planche : ligne = animation × vue, colonne = image de l'animation.
+# Les calques maillot et short sont en gris clair : « modulate » les teinte à la couleur d'équipe.
+func _dessiner_sprite(sprites: Dictionary) -> void:
+	# Vue : 0 = face (regarde vers le bas), 1 = dos, 2 = profil droit (retourné pour la gauche).
+	var vue := 2
+	if absf(orientation.y) > absf(orientation.x):
+		vue = 0 if orientation.y > 0.0 else 1
+	var ligne := vue  # repos
+	var colonne := int(temps_anim * 3.0) % 2
+	var couche := glissade > 0.0 or au_sol > 0.0
+	var orientation_dessin_x := orientation.x
+	if couche:
+		vue = 2
+		ligne = 5  # course de profil, une seule image, dessinée couchée
+		colonne = 1
+	elif plongeon > 0.0 and poste == "GB":
+		# Ligne 9 de la planche du gardien : plongeon vers la droite (retourné pour la gauche).
+		vue = 2
+		orientation_dessin_x = cote_plongeon
+		ligne = 9
+		colonne = mini(int((1.0 - plongeon / DUREE_PLONGEON) * 3.0), 2)
+	elif frappe > 0.0:
+		ligne = 6 + vue
+		colonne = mini(int((1.0 - frappe / DUREE_FRAPPE) * 3.0), 2)
+	elif velocity.length() > 30.0:
+		ligne = 3 + vue
+		colonne = int(temps_anim * 10.0) % 4
+	var cote := -1.0 if orientation_dessin_x < 0.0 else 1.0
+	if couche:
+		# Tacle glissé : retourné selon le côté puis couché, les pieds vers l'avant.
+		draw_set_transform(Vector2(0, -2), -cote * PI / 2, Vector2(cote, 1))
+	elif vue == 2 and cote < 0.0:
+		# Profil gauche = profil droit retourné (échelle -1 en x).
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1, 1))
+	var taille: float = sprites["taille"]
+	var case := Rect2(colonne * taille, ligne * taille, taille, taille)
+	var cible := Rect2(-sprites["appui"] * ART, Vector2(taille, taille) * ART)
+	draw_texture_rect_region(sprites["corps"][variante_corps], cible, case)
+	draw_texture_rect_region(sprites["maillot"], cible, case, couleur_maillot)
+	draw_texture_rect_region(sprites["short"], cible, case, couleur_short)
+	draw_set_transform(Vector2.ZERO)  # on remet le repère normal
+
+
+# Silhouette de secours en formes simples (si les sprites d'agy manquent).
+func _dessiner_silhouette() -> void:
 	if glissade > 0.0 or au_sol > 0.0:
 		# Tacle glissé : tout le corps est dessiné couché (draw_set_transform fait pivoter
 		# les dessins qui suivent autour des pieds), les pieds vers l'avant.

@@ -95,6 +95,7 @@ func _chercher_porteur() -> void:
 				gardien_deja_essaye = joueur
 				if randf() < _chance_arret(joueur, vitesse):
 					porteur = joueur
+					joueur.plonger(position)
 					Sons.jouer("arret")
 					return
 			continue

@@ -27,10 +27,9 @@ const EPAISSEUR_MUR := 60.0
 const TEXTURE_PELOUSE := preload("res://assets/sprites/terrain.png")
 
 # Décor provisoire, en attendant le fond du stade d'agy (stade_fond.png).
-const COULEUR_CIEL := Color("f08c5a")
-const COULEUR_TRIBUNE := Color("8a7f74")
-const COULEUR_SABLE := Color("b98a5a")
-const COULEUR_PANNEAUX := Color("2b2d42")
+# Fond du stade d'agy (640×360 px d'art = tout l'écran) ; la pelouse s'y pose en (40, 60).
+const TEXTURE_STADE := preload("res://assets/sprites/stade_fond.png")
+const COIN_PELOUSE_DANS_STADE := Vector2(40, 60)
 # Buts dessinés par agy (vue 3/4) : on place l'image pour que le pied du poteau du bas
 # (point repère donné dans assets/README.md, en pixels d'art) tombe sur le poteau du terrain.
 const TEXTURE_BUT_GAUCHE := preload("res://assets/sprites/but_gauche.png")
@@ -52,12 +51,10 @@ func _draw() -> void:
 		_dessiner_but(cote)
 
 
-# Fond provisoire : sable autour, ciel et tribune en haut, panneaux en bas.
+# Fond du stade : tribunes, piste et panneaux, placé pour que sa zone verte tombe sous la pelouse.
 func _dessiner_decor() -> void:
-	draw_rect(Rect2(-700, -450, 1400, 850), COULEUR_SABLE)
-	draw_rect(Rect2(-700, -450, 1400, 60), COULEUR_CIEL)
-	draw_rect(Rect2(-700, -390, 1400, 90), COULEUR_TRIBUNE)
-	draw_rect(Rect2(-700, DEMI_LARGEUR + 10, 1400, 30), COULEUR_PANNEAUX)
+	var coin := Vector2(-DEMI_LONGUEUR, -DEMI_LARGEUR) - COIN_PELOUSE_DANS_STADE * PIXELS_MONDE_PAR_PIXEL_ART
+	draw_texture_rect(TEXTURE_STADE, Rect2(coin, TEXTURE_STADE.get_size() * PIXELS_MONDE_PAR_PIXEL_ART), false)
 
 
 func _dessiner_but(cote: int) -> void:

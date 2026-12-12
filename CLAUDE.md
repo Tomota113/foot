@@ -92,7 +92,8 @@ docs/           direction visuelle et image de référence → Claude
   l'outil d'usage avant chaque gros morceau).
 - Prompts d'agy prêts dans `docs/prompts_agy/` (lancer avec
   `agy -p "$(cat docs/prompts_agy/<fichier>)" --mode auto --print-timeout 0` en arrière-plan).
-- Suite prévue (relais strict) : agy relit 5b + 6 (`relecture_5b_6.txt`) → Claude corrige 🔴/🟠 →
+- Fait : sprites 3/4 des joueurs, gardiens et fond du stade (agy, 12/12 vers 5h) puis intégrés.
+- Suite prévue à l'origine (relais strict) : agy relit 5b + 6 (`relecture_5b_6.txt`) → Claude corrige 🔴/🟠 →
   Claude fait l'étape 7 (buts, score affiché, engagement, chrono 2×3 min, mi-temps, fin) → agy
   sprites 3/4 (`sprites_3-4_suite.txt`) quand le quota Nano Banana est revenu (bloqué le 12/12
   vers 00h45, ~4 h) → Claude intègre les sprites → étape 8 (stats et couleurs du JSON) → bilan.
@@ -138,7 +139,7 @@ Physique du ballon maison (vitesse + frottement + rebond), pas de RigidBody2D.
 | 3 | Joueur contrôlé au clavier | ✅ commité, à tester par l'utilisateur |
 | 4 | Ballon : frottement, rebonds, conduite, tir | ✅ commité, à tester par l'utilisateur |
 | 5 | Équipes 5v5 (losange 1-2-1 + gardien), passe, changement de joueur | ✅ commité, à tester par l'utilisateur |
-| 5b | Look 3/4 : sprites d'agy (3/4) + intégration (résolution 640×360, tri par profondeur) | en partie : rendu 3/4 en place avec formes provisoires ; joueurs, gardiens, buts et fond d'agy en attente (quota Nano Banana) |
+| 5b | Look 3/4 : sprites d'agy (3/4) + intégration (résolution 640×360, tri par profondeur) | ✅ commité, à tester par l'utilisateur |
 | 6 | IA de base (zones, pressing, porteur, gardien) | ✅ commité, à tester par l'utilisateur |
 | 7 | Règles : buts, score, engagement, chrono 2×3 min, fin de match | ✅ commité, à tester par l'utilisateur |
 | 8 | Stats JSON (`data/ligue_<id>.json`, produit par agy) qui influencent le jeu | ✅ commité, à tester par l'utilisateur |
@@ -261,6 +262,15 @@ Physique du ballon maison (vitesse + frottement + rebond), pas de RigidBody2D.
 - **Buts d'agy** (12/12, 1h40) : `terrain.gd` dessine `but_gauche.png` / `but_droit.png` (×2) en
   plaçant le pied du poteau du bas (repère d'`assets/README.md`) sur (±560, 42). Le reste des sprites
   3/4 (joueurs, gardiens, stade) attend le quota Nano Banana (réinitialisation annoncée vers 04h46).
+- **Sprites 3/4 d'agy** (12/12, ~5h30) : `joueur.gd` dessine les planches `assets/sprites/{joueur,gardien}_
+  {corps_1..3,maillot,short}.png` (chargées une fois dans `static var _sprites`) avec
+  `draw_texture_rect_region` : corps (variante de peau au hasard), puis maillot et short en gris clair
+  teintés par le paramètre `modulate` (couleurs du club). Ligne de la planche = animation (repos /
+  course / frappe 0,24 s après une passe ou un tir) × vue (face / dos / profil droit, retourné avec
+  `draw_set_transform` pour la gauche). Gardien : case 32×32, ligne 9 = plongeon (0,45 s) sur un arrêt
+  (`Joueur.plonger()` appelé par `ballon.gd`). Tacle glissé = image de course couchée. Si un fichier
+  manque : silhouette en formes simples (`_dessiner_silhouette`). `terrain.gd` : fond `stade_fond.png`
+  (640×360, zone verte en (40, 60) sous la pelouse) à la place du décor provisoire.
 - **Tacle glissé** (`joueur.gd`) : X sans le ballon = glissade droit devant (0,3 s, élan 1,7 × la
   vitesse de pointe), prise du ballon si on passe à moins de 36 px du porteur avec +25 % de chance,
   puis 0,45 s au sol (on ne bouge plus). Le joueur est dessiné couché (`draw_set_transform`).
