@@ -16,6 +16,8 @@ class_name Hud
 @onready var stats_droite: Label = $Stats/Droite
 
 var noms := ["ROU", "BLE"]  # abréviations des deux équipes (données par main.gd)
+var texte_message := ""  # message affiché en ce moment (pour le remettre après une pause)
+var texte_aide := ""
 
 
 func regler_equipes(noms_equipes: Array, couleurs: Array) -> void:
@@ -36,6 +38,8 @@ func afficher_chrono(periode: int, secondes: float) -> void:
 
 # Gros texte au milieu de l'écran ; texte vide = rien. « aide » = petite ligne en dessous.
 func afficher_message(texte: String, aide: String = "") -> void:
+	texte_message = texte
+	texte_aide = aide
 	label_message.text = texte
 	label_message.visible = texte != ""
 	label_aide.text = aide

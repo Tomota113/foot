@@ -52,6 +52,8 @@ var minuteur := 0.0  # temps restant de la pause en cours (engagement, but, mi-t
 var periode := 1  # 1re ou 2e mi-temps
 var temps_restant := DUREE_MI_TEMPS  # le chrono s'arrête pendant les pauses, comme en futsal
 var score := [0, 0]
+var en_pause := false  # Échap pendant le match : tout est figé
+var message_avant_pause := ["", ""]
 var equipe_au_ballon_avant := -1  # pour repérer le moment où l'adversaire récupère le ballon
 var noms_equipes := ["ROU", "BLE"]  # abréviations, remplacées par celles de la ligue
 # Statistiques du match, une case par équipe.
@@ -159,6 +161,8 @@ func _creer_equipe(equipe: int, club: Dictionary) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if en_pause:
+		return  # rien n'avance, pas même le chrono
 	_alterner_ordre_des_equipes()
 	match etat:
 		Etat.JEU:
@@ -327,6 +331,29 @@ func _texte_buteur(equipe: int, i: int, derniere_ligne: bool) -> String:
 	if derniere_ligne and liste.size() > i + 1:
 		return "..."
 	return "%s %s" % liste[i]
+
+
+# _unhandled_input reçoit les touches que l'interface n'a pas déjà utilisées.
+# Échap met en pause ou reprend ; en pause, M ramène au menu. (Sur l'écran de fin, Échap = menu.)
+func _unhandled_input(event: InputEvent) -> void:
+	if etat == Etat.FIN:
+		return
+	if event.is_action_pressed("ui_cancel"):
+		_basculer_pause()
+	elif en_pause and event is InputEventKey and event.pressed and event.physical_keycode == KEY_M:
+		get_tree().change_scene_to_file("res://scenes/menu.tscn")
+
+
+func _basculer_pause() -> void:
+	en_pause = not en_pause
+	ambiance.stream_paused = en_pause
+	if en_pause:
+		message_avant_pause = [hud.texte_message, hud.texte_aide]
+		objets.process_mode = Node.PROCESS_MODE_DISABLED
+		hud.afficher_message("PAUSE", "Échap : reprendre   ·   M : menu")
+	else:
+		hud.afficher_message(message_avant_pause[0], message_avant_pause[1])
+		_changer_etat(etat, minuteur)  # remet les objets en marche si on était en plein jeu
 
 
 # Les joueurs et le ballon ne bougent que pendant le jeu. process_mode DISABLED arrête les

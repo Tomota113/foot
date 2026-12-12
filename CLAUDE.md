@@ -129,6 +129,7 @@ docs/           direction visuelle et image de référence → Claude
 Touches : flèches = bouger, **X** = passer (sans le ballon : tacle glissé), **C** = tirer (garder
 enfoncé pour charger),
 **Espace** = changer de joueur ;
+**Échap** = pause (en pause : Échap = reprendre, M = menu) ;
 menu : flèches + Entrée ; fin de match : Entrée = revanche, Échap = menu.
 Le ballon rebondit sur les bords (pas de touches ni de corners pour l'instant).
 Physique du ballon maison (vitesse + frottement + rebond), pas de RigidBody2D.
@@ -297,6 +298,10 @@ Physique du ballon maison (vitesse + frottement + rebond), pas de RigidBody2D.
   `Ballon.dernier_touche` (mis à jour à chaque prise, tacle, conduite) pour le buteur ; tableau plus
   large, buts groupés par joueur (« Mohlomi 1' 4' »), 4 lignes de buteurs au plus, hauteur adaptée.
   🟢 appliqués : minute bornée par mi-temps, dégagements du gardien non comptés comme tirs.
+
+- **Pause** (`main.gd`) : Échap pendant le match (`_unhandled_input`, sauf écran de fin) → `en_pause`,
+  `Objets` figé, chrono arrêté, murmure de foule en pause (`stream_paused`), message « PAUSE » ;
+  Échap reprend (message précédent remis, `_changer_etat(etat, minuteur)`), M = menu.
 
 ## Couches de collision (physique 2D)
 - Couche 1 = murs (StaticBody2D du terrain, valeur par défaut).
