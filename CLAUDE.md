@@ -271,6 +271,9 @@ Physique du ballon maison (vitesse + frottement + rebond), pas de RigidBody2D.
   (`Joueur.plonger()` appelé par `ballon.gd`). Tacle glissé = image de course couchée. Si un fichier
   manque : silhouette en formes simples (`_dessiner_silhouette`). `terrain.gd` : fond `stade_fond.png`
   (640×360, zone verte en (40, 60) sous la pelouse) à la place du décor provisoire.
+  Relecture (agy) : 1 🟠 corrigé — `replacer()` remet à zéro glissade, au sol, frappe, plongeon et
+  redessine (sinon pose figée pendant la pause d'engagement) ; 🟢 appliqués (texture nulle → silhouette,
+  repère remis à la fin de la silhouette, commentaire obsolète).
 - **Tacle glissé** (`joueur.gd`) : X sans le ballon = glissade droit devant (0,3 s, élan 1,7 × la
   vitesse de pointe), prise du ballon si on passe à moins de 36 px du porteur avec +25 % de chance,
   puis 0,45 s au sol (on ne bouge plus). Le joueur est dessiné couché (`draw_set_transform`).

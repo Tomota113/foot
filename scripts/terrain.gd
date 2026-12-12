@@ -26,7 +26,6 @@ const EPAISSEUR_MUR := 60.0
 # Pelouse dessinée par agy (560×280 px d'art, affichée ×2).
 const TEXTURE_PELOUSE := preload("res://assets/sprites/terrain.png")
 
-# Décor provisoire, en attendant le fond du stade d'agy (stade_fond.png).
 # Fond du stade d'agy (640×360 px d'art = tout l'écran) ; la pelouse s'y pose en (40, 60).
 const TEXTURE_STADE := preload("res://assets/sprites/stade_fond.png")
 const COIN_PELOUSE_DANS_STADE := Vector2(40, 60)

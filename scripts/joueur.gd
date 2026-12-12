@@ -262,10 +262,11 @@ func _sprites_du_poste() -> Dictionary:
 				dossier + "_maillot.png", dossier + "_short.png"]
 		var textures := []
 		for chemin in noms:
-			if not ResourceLoader.exists(chemin):
+			var texture: Texture2D = load(chemin) as Texture2D if ResourceLoader.exists(chemin) else null
+			if texture == null:
 				_sprites[prefixe] = {}
 				return {}
-			textures.append(load(chemin))
+			textures.append(texture)
 		# Taille d'une case et point d'appui (pieds) dans la case : voir docs/direction_visuelle.md.
 		var gardien := prefixe == "gardien"
 		_sprites[prefixe] = {
@@ -346,6 +347,7 @@ func _dessiner_silhouette() -> void:
 		draw_rect(Rect2(-6, -39, 12, 3), COULEUR_CHEVEUX)
 	# Petit point blanc au sol qui montre où le joueur regarde
 	draw_circle(orientation * 14, 2, Color.WHITE)
+	draw_set_transform(Vector2.ZERO)  # on remet le repère normal
 
 
 # Remet le joueur à sa place dans la formation, à l'arrêt, tourné vers le but adverse.
@@ -354,3 +356,8 @@ func replacer() -> void:
 	velocity = Vector2.ZERO
 	orientation = Vector2(sens, 0)
 	delai_tacle = 0.0
+	glissade = 0.0
+	au_sol = 0.0
+	frappe = 0.0
+	plongeon = 0.0
+	queue_redraw()  # le jeu est figé pendant la pause : on redessine la nouvelle pose nous-mêmes
