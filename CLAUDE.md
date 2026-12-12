@@ -84,6 +84,13 @@ docs/           direction visuelle et image de référence → Claude
   agy n'a pas `godot4` dans son environnement : ses relectures sont statiques (lecture du code).
 - Prochaine étape : l'utilisateur teste les étapes 3, 4 et 5 dans Godot, puis étape 6 (IA).
 
+### Nuit du 12 au 13/12 (utilisateur absent)
+- Retour de l'utilisateur après avoir joué : « c'est grave nul pour l'instant », « je veux meilleur ».
+- Autorisé : continuer sans s'arrêter (étapes 6, 7, 8, intégration des sprites, finition), piloter
+  agy, commiter chaque étape « à tester ». Doser l'effort pour que les quotas (Claude : 5 h et
+  hebdo ; agy : Nano Banana) tiennent jusqu'à leur prochaine réinitialisation (vérifier avec
+  l'outil d'usage avant chaque gros morceau).
+
 ## Conventions
 - Fichiers et dossiers en `snake_case` (`ball.gd`, `main.tscn`), un script par scène en général.
 - Variables et fonctions en `snake_case`, constantes en `MAJUSCULES`, `class_name` en `PascalCase`.
