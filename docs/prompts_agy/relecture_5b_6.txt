@@ -1,0 +1,8 @@
+Lis CLAUDE.md et AGY.md. Mission 1 : relecture des étapes 5b (rendu 3/4) et 6 (IA). Rappels : n'écris que dans reviews/ ; ne touche ni scripts/, ni scenes/, ni docs/, ni assets/, ni data/ ; ne fais aucun commit ; n'utilise pas la génération d'images.
+
+1. Relis ces commits avec git show <hash> (et non HEAD) :
+   - 43c0b2d (étape 5b : rendu 640×360, caméra, tri par profondeur, dessins provisoires 3/4) → reviews/etape-5b.md
+   - 8149bb6 (étape 6 : scripts/ia.gd, tacles et priorités dans joueur.gd et main.gd, arrêts du gardien dans ballon.gd) → reviews/etape-6.md
+2. Pour l'étape 6, vérifie en priorité : les cas où le jeu peut se bloquer (personne ne va au ballon, gardien qui garde le ballon, joueurs qui tremblent autour d'un point), les divisions par zéro (velocity.x nul dans l'anticipation du gardien), l'équité entre les deux équipes, les tacles (boucles de reprise), la lisibilité pour un débutant Godot.
+3. Format : des points classés 🔴 bloquant / 🟠 important / 🟢 suggestion. Pour chaque point : fichier, ligne, problème en une phrase avec un scénario précis, correction proposée. « Rien » si une catégorie est vide. Court, concret, sans inventer de problème.
+4. À la fin : le nombre de points 🔴, 🟠 et 🟢 par étape, et une phrase par point 🔴 ou 🟠.

@@ -1,0 +1,16 @@
+Lis CLAUDE.md et AGY.md. Mission 2, suite : termine les assets en vue 3/4 qui manquent (le quota Nano Banana t'avait bloqué).
+
+Rappels : n'écris que dans assets/ et tools/ ; ne touche ni scripts/, ni scenes/, ni docs/, ni data/ ; ne fais aucun commit. Ne modifie pas les fichiers déjà validés (terrain.png, ballon.png, ombre_ballon.png, ombre_joueur.png).
+
+1. Relis docs/direction_visuelle.md (il fait foi) et docs/reference_visuelle_3-4.jpg (ambiance ; aucun nom ni emblème réel).
+2. Produis, par ordre de priorité :
+   a) joueurs de champ : joueur_corps_1/2/3.png, joueur_maillot.png, joueur_short.png (frame 24×24, grille 4×9, point d'appui (12, 22)) ;
+   b) gardiens : gardien_corps_1/2/3.png, gardien_maillot.png, gardien_short.png (frame 32×32, grille 4×10, point d'appui (16, 29), ligne 9 = plongeon) ;
+   c) stade_fond.png (640×360) ;
+   d) but_gauche.png et but_droit.png (+ position du pied de chaque poteau dans assets/README.md) ;
+   e) aperçu assets/apercu/apercu_3-4.png (1280×720).
+   Méthode conseillée pour les joueurs : un personnage de référence (maillot rouge pur, short bleu pur, fond vert pur), séparation des calques par script, variantes de peau par échange de palette, frames d'animation fabriquées par script si Nano Banana ne garde pas le même personnage d'une frame à l'autre.
+3. Lance python3 tools/verifier_assets.py et corrige jusqu'à OK. Mets à jour assets/README.md.
+4. Si le quota est encore épuisé : livre ce que tu peux finir dans l'ordre de priorité, puis arrête-toi et dis ce qui manque. Rien hors cahier des charges.
+
+À la fin : un résumé court (fichiers créés, sortie de verifier_assets.py, écarts éventuels avec leur raison).
