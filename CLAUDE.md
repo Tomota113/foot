@@ -26,6 +26,7 @@ data/           ligues en JSON (data/ligue_<id>.json) → agy ; format dans data
 reviews/        relectures du code (reviews/etape-X.md) → agy
 tools/          scripts Python (Pillow, validation des données) → agy
 AGY.md          rôle permanent d'agy → Claude
+docs/           direction visuelle et image de référence → Claude
 ```
 
 ## Organisation à deux agents
@@ -92,6 +93,15 @@ AGY.md          rôle permanent d'agy → Claude
 - Une étape à la fois. À la fin d'une étape : dire quoi tester, mettre à jour ce fichier,
   attendre le retour, puis commit git avec un message clair (sans mention de Claude/IA).
 
+## Direction visuelle (décidée le 12/12)
+- Cible : `docs/reference_visuelle_3-4.jpg` (vue 3/4, pixel art 16-bit, tribunes, couleurs chaudes).
+  Cahier des charges complet : `docs/direction_visuelle.md` (fait foi pour agy et Claude).
+- Rendu en 640×360 agrandi ×2 ; caméra fixe `zoom = 0.5` ; 1 px d'art = 2 px du monde (28 px/m
+  inchangé pour le gameplay) ; sprites en `scale = 2` ; tri par profondeur des joueurs et du ballon.
+- La logique du jeu (positions, physique, passes) reste en 2D vue de dessus : seul l'affichage change.
+- Les sprites « vue de dessus » du premier lot sont abandonnés (à archiver par agy).
+- L'utilisateur a choisi : look 3/4 AVANT l'IA (étape 6).
+
 ## Vision long terme (ne pas coder maintenant)
 - Modes : Carrière, Franchise (mercato, jeunes, contrats), Commissioner (toute la ligue).
 - Équipes et joueurs fictifs, ligues africaines fictives par défaut, ligues modifiables
@@ -110,6 +120,7 @@ Physique du ballon maison (vitesse + frottement + rebond), pas de RigidBody2D.
 | 3 | Joueur contrôlé au clavier | ✅ commité, à tester par l'utilisateur |
 | 4 | Ballon : frottement, rebonds, conduite, tir | ✅ commité, à tester par l'utilisateur |
 | 5 | Équipes 5v5 (losange 1-2-1 + gardien), passe, changement de joueur | ✅ commité, à tester par l'utilisateur |
+| 5b | Look 3/4 : sprites d'agy (3/4) + intégration (résolution 640×360, tri par profondeur) | en cours : agy produit les sprites |
 | 6 | IA de base (zones, pressing, porteur, gardien) | à faire |
 | 7 | Règles : buts, score, engagement, chrono 2×3 min, fin de match | à faire |
 | 8 | Stats JSON (`data/ligue_<id>.json`, produit par agy) qui influencent le jeu | à faire |

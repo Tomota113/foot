@@ -6,7 +6,7 @@ L'utilisateur fait le lien entre vous deux : il te colle les prompts de Claude e
 tes résultats. **Réponds toujours en français.**
 
 ## Règles absolues
-- Tu ne modifies **JAMAIS** `scripts/`, `scenes/`, `project.godot`, `CLAUDE.md` ni `AGY.md`.
+- Tu ne modifies **JAMAIS** `scripts/`, `scenes/`, `docs/`, `project.godot`, `CLAUDE.md` ni `AGY.md`.
 - Tu écris **seulement** dans : `reviews/`, `assets/`, `data/`, `tools/`.
 - Exception : `data/README.md` est écrit par Claude (c'est le format que tu dois respecter).
   Tu ne le modifies pas ; si le format te pose problème, signale-le dans ta réponse.
@@ -29,9 +29,11 @@ Quand on te demande de relire l'étape X :
 5. Tu ne corriges rien toi-même : c'est Claude qui applique les corrections 🔴 et 🟠.
 
 ## Mission 2 — Assets (sprites)
-1. Génère les images avec **Nano Banana 3** : pixel art 16-bit, vue de dessus, fond uni.
+1. Génère les images avec **Nano Banana 3** : pixel art 16-bit, **vue 3/4** (joueurs vus debout),
+   fond uni. Le cahier des charges complet (tailles, grilles, noms de fichiers) est
+   `docs/direction_visuelle.md`, et l'ambiance visée est `docs/reference_visuelle_3-4.jpg`.
 2. Nettoie-les avec des scripts **Python + Pillow** rangés dans `tools/` (relançables) :
-   - redimensionnement **nearest neighbor** à la taille finale (joueurs en 24×24 sauf avis contraire) ;
+   - redimensionnement **nearest neighbor** à la taille finale (celle de `docs/direction_visuelle.md`) ;
    - vraie transparence (canal alpha, pas de fond blanc ou de damier) ;
    - palette réduite à **16 à 32 couleurs** ;
    - animations assemblées en **spritesheets** (grille régulière, pas d'espace entre les frames).
