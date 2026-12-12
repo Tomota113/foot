@@ -53,8 +53,11 @@ func est_dans_un_but() -> bool:
 func _suivre_porteur() -> void:
 	var cible := porteur.position + porteur.orientation * DISTANCE_CONDUITE
 	# On parcourt 60 % du chemin à chaque image : le ballon suit sans téléporter.
-	# move_and_collide l'empêche de rentrer dans un mur.
-	move_and_collide((cible - position) * 0.6)
+	# move_and_collide l'empêche de rentrer dans un mur ; s'il en touche un,
+	# on fait glisser le reste du déplacement le long du mur (sinon il resterait bloqué).
+	var collision := move_and_collide((cible - position) * 0.6)
+	if collision:
+		move_and_collide(collision.get_remainder().slide(collision.get_normal()))
 	velocity = porteur.velocity
 	if position.distance_to(porteur.position) > DISTANCE_PERTE:
 		porteur = null

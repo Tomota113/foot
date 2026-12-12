@@ -66,7 +66,14 @@ AGY.md          rôle permanent d'agy → Claude
   calque de maillot en niveaux de gris pour colorer selon l'équipe. Ballon en 12×12 (4 frames).
   `pitch.png` et `goal_*.png` existent mais le terrain reste dessiné en code pour l'instant.
   Claude accepte ce choix « rotation » (plus simple que 3 orientations en vue de dessus).
-- Mission 3 (données) : **pas faite** au premier passage, relancée la nuit du 12/12.
+- Mission 3 (données) : faite la nuit du 12/12 → `data/ligue_zemoria.json` (Ligue Nationale de
+  Zémoria, 8 équipes), validée par `tools/valider_donnees.py`.
+- Calques de maillot (12/12) : `assets/sprites/{player,goalkeeper}_{body,kit}_{idle,run}.png`.
+  Dans Godot : deux Sprite2D superposés, `kit.modulate = couleur de l'équipe`. Vérifié par Claude.
+- Relectures des étapes 2, 3, 4 (`reviews/etape-2.md` à `etape-4.md`) : un seul 🟠 (ballon bloqué
+  contre un mur pendant la conduite) → corrigé. 🟢 non appliqués : `maxf` sur l'épaisseur des murs
+  (constantes fixes, inutile) et `queue_redraw()` conditionnel (le dessin sera remplacé par des
+  sprites) ; « joueur le plus proche » pour la prise de balle → fait à l'étape 5.
 
 ### Nuit du 12/12 (utilisateur absent)
 - Autorisé : piloter agy, coder les étapes 4 et 5 avec tests headless, commiter chaque étape
@@ -124,6 +131,7 @@ Physique du ballon maison (vitesse + frottement + rebond), pas de RigidBody2D.
   Physique maison avec `move_and_collide` : frottement `velocity *= 1 - 0.8 × delta`, arrêt sous
   8 px/s, rebond `velocity.bounce(normale) × 0.7`. Dans un but (|x| > `DEMI_LONGUEUR`) : rebond × 0.1
   et frottement 6 → le ballon reste dans le filet.
+  Pendant la conduite, si le ballon touche un mur, il glisse le long (`get_remainder().slide()`).
   Conduite : `porteur` (Joueur ou null). Prise de balle si ballon < 450 px/s et joueur à moins de
   19 px ; le ballon suit un point 18 px devant le porteur (60 % du chemin par image), perdu si
   bloqué à plus de 40 px. Le frappeur ne peut pas reprendre le ballon pendant 0,3 s.
