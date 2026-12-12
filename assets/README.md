@@ -3,16 +3,29 @@
 Documentation des sprites au format `docs/direction_visuelle.md`, de l'archive de l'ancien lot vue de dessus et des scripts associés dans `tools/`.
 
 > **État actuel (blocage quota Nano Banana 3 — erreur 429 `RESOURCE_EXHAUSTED`)** :
-> Les 4 assets indépendants d'une nouvelle génération ont été produits et validés. Les sprites nécessitant une génération Nano Banana en vue 3/4 restent en attente de réinitialisation du quota (délai indiqué par l'API : ~4h13m).
+> Le quota Nano Banana 3 reste épuisé lors de la reprise de la mission (`2026-12-12T01:33:35Z`, réinitialisation annoncée dans `3h12m49s`).
+> Les 6 assets réalisables sans nouvelle génération Nano Banana (`terrain.png`, `ballon.png`, `ombre_ballon.png`, `ombre_joueur.png`, `but_gauche.png`, `but_droit.png`) sont prêts et validés par `tools/verifier_assets.py`.
+> Les sprites nécessitant Nano Banana 3 (joueurs, gardiens, `stade_fond.png`) ainsi que l'aperçu final (`apercu_3-4.png`) restent en attente de réinitialisation du quota.
 
 ## Fichiers prêts dans `assets/sprites/`
 
-| Fichier | Taille | Grille / Frames | Point d'appui | Fond / Alpha | Script producteur |
+| Fichier | Taille | Grille / Frames | Point d'appui / repères | Fond / Alpha | Script producteur |
 |---|---|---|---|---|---|
 | `terrain.png` | `560×280` | 1 image | Origine haut-gauche `(0, 0)` | Opaque (RGB, 5 couleurs) | `tools/generer_terrain_et_base.py` |
 | `ballon.png` | `32×8` | 1 ligne × 4 frames (`8×8`), rotation continue | Centre bas / sol | Transparent (RGBA, alpha `0`/`255`, 3 couleurs) | `tools/generer_terrain_et_base.py` (depuis `assets/raw/ball_f0..f3.png`) |
 | `ombre_ballon.png` | `8×4` | 1 image | Centre `(4, 2)` | Noir `(0, 0, 0)` à `40 %` (`alpha = 102/255`) | `tools/generer_terrain_et_base.py` |
 | `ombre_joueur.png` | `16×6` | 1 image | Centre `(8, 3)` | Noir `(0, 0, 0)` à `40 %` (`alpha = 102/255`) | `tools/generer_terrain_et_base.py` |
+| `but_gauche.png` | `20×72` | 1 image (vue 3/4, filet à gauche) | Pied poteau haut `(17, 26)`, pied poteau bas `(17, 68)` | Transparent (RGBA, alpha `0`/`255`, 6 couleurs) | `tools/generer_buts.py` |
+| `but_droit.png` | `20×72` | 1 image (vue 3/4, filet à droite) | Pied poteau haut `(2, 26)`, pied poteau bas `(2, 68)` | Transparent (RGBA, alpha `0`/`255`, 6 couleurs) | `tools/generer_buts.py` |
+
+### Repères de `but_gauche.png` et `but_droit.png` (`20×72`, 14 px d'art = 1 m)
+
+- **Largeur le long de la ligne de but** : `42 px` (`3 m`), soit exactement l'écart entre `y = 119` et `y = 161` sur `terrain.png`.
+- **Profondeur du filet** : `14 px` (`1 m`, filet en maillage pixel art opaque sans semi-transparence).
+- **Hauteur apparente en vue 3/4** : `24 px` (barre transversale au-dessus des poteaux).
+- **Position du pied de chaque poteau dans l'image** :
+  - `but_gauche.png` : poteau haut à **`(17, 26)`**, poteau bas à **`(17, 68)`** (aligner `x = 17` sur la ligne de but gauche `x = 0` du terrain).
+  - `but_droit.png` : poteau haut à **`(2, 26)`**, poteau bas à **`(2, 68)`** (aligner `x = 2` sur la ligne de but droite `x = 559` du terrain).
 
 ### Repères de `terrain.png` (`560×280`, 14 px d'art = 1 m)
 
@@ -34,9 +47,7 @@ Selon `docs/direction_visuelle.md` :
 2. **Gardiens** (`128×320`, grille `4×10` de `32×32`, point d'appui `(16, 29)`, lignes 0–8 + ligne 9 = plongeon droit 3 frames) :
    - `gardien_corps_1.png`, `gardien_corps_2.png`, `gardien_corps_3.png`
    - `gardien_maillot.png`, `gardien_short.png`
-3. **Buts en vue 3/4** (positions des pieds de poteaux à documenter dès génération) :
-   - `but_gauche.png`, `but_droit.png`
-4. **Décor et aperçu** :
+3. **Décor et aperçu** :
    - `stade_fond.png` (`640×360`, zone terrain `x 40..600, y 60..340` vert uni, tribunes aux couleurs de `data/ligue_zemoria.json`)
    - `assets/apercu/apercu_3-4.png` (`1280×720`, capture assemblée `×2` en nearest neighbor)
 
