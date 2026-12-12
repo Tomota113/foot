@@ -1,0 +1,8 @@
+Lis CLAUDE.md et AGY.md. Mission 1 : relecture des étapes 7 (règles du match) et 8 (ligue JSON). Rappels : n'écris que dans reviews/ ; ne touche ni scripts/, ni scenes/, ni docs/, ni assets/, ni data/ ; ne fais aucun commit ; n'utilise pas la génération d'images.
+
+1. Relis ces commits avec git show <hash> :
+   - d5f71a4 (étape 7 : états du match dans scripts/main.gd, HUD scenes/hud.tscn + scripts/hud.gd, Joueur.sens et replacer(), Ballon.replacer()) → reviews/etape-7.md
+   - 41f2957 (étape 8 : scripts/ligue.gd, chargement des équipes et couleurs dans main.gd, nom du joueur contrôlé dans le HUD) → reviews/etape-8.md
+2. Vérifie en priorité : buts comptés à la bonne équipe avant ET après le changement de côté, but marqué pile à la fin du chrono, but contre son camp, joueur qui entre dans le but avec le ballon, équipe qui engage, gel des joueurs pendant les pauses, rechargement de la scène en fin de match ; pour l'étape 8 : JSON absent ou mal formé (le jeu doit continuer), équipe sans titulaire à un poste, conflits de couleurs (compare les couleurs réelles de data/ligue_zemoria.json deux à deux et avec la pelouse 4f9a3a), clés manquantes dans une fiche joueur.
+3. Format : points classés 🔴 bloquant / 🟠 important / 🟢 suggestion. Pour chaque point : fichier, ligne, problème en une phrase avec un scénario précis, correction proposée. « Rien » si une catégorie est vide. Court, concret, sans inventer de problème.
+4. À la fin : le nombre de points 🔴, 🟠 et 🟢 par étape, et une phrase par point 🔴 ou 🟠.
