@@ -38,3 +38,16 @@ func siffler(fois: int) -> void:
 		jouer("sifflet_long", -3.0)
 		# create_timer crée un minuteur ; « await » attend qu'il sonne sans bloquer le jeu.
 		await get_tree().create_timer(1.0).timeout
+
+
+# Pause du match : les sons en cours s'arrêtent net et reprennent à la reprise.
+func mettre_en_pause(pause: bool) -> void:
+	for lecteur in lecteurs:
+		lecteur.stream_paused = pause
+
+
+# Retour au menu : on coupe tous les sons du match.
+func arreter_tout() -> void:
+	for lecteur in lecteurs:
+		lecteur.stream_paused = false
+		lecteur.stop()

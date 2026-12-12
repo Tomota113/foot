@@ -302,6 +302,10 @@ Physique du ballon maison (vitesse + frottement + rebond), pas de RigidBody2D.
 - **Pause** (`main.gd`) : Échap pendant le match (`_unhandled_input`, sauf écran de fin) → `en_pause`,
   `Objets` figé, chrono arrêté, murmure de foule en pause (`stream_paused`), message « PAUSE » ;
   Échap reprend (message précédent remis, `_changer_etat(etat, minuteur)`), M = menu.
+  Relecture (agy) : 3 🟠 corrigés — charge du tir annulée à la mise en pause (`_annuler_charges_tir`) ;
+  M testé avec `keycode` (la lettre de la touche, AZERTY compris) et non `physical_keycode` ;
+  bruitages en pause avec le match (`Sons.mettre_en_pause`) et coupés en allant au menu
+  (`Sons.arreter_tout`, `_aller_au_menu`).
 
 - **Difficulté** (menu, ligne « Difficulté », cachée en mode Regarder) : `Partie.difficulte` (0 facile,
   1 normal, 2 difficile, gardée d'un match à l'autre) ; `Main.BONUS_DIFFICULTE` = −15 / 0 / +10 ajoutés

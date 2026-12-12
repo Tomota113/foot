@@ -191,7 +191,7 @@ func _physics_process(delta: float) -> void:
 			if Input.is_action_just_pressed("ui_accept") and not Input.is_action_just_pressed("changer_joueur"):
 				get_tree().reload_current_scene()
 			elif Input.is_action_just_pressed("ui_cancel"):  # Échap
-				get_tree().change_scene_to_file("res://scenes/menu.tscn")
+				_aller_au_menu()
 
 
 # Recopie la fiche JSON d'un joueur (nom, numéro, stats 1-99) dans le Joueur.
@@ -354,16 +354,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("ui_cancel"):
 		_basculer_pause()
-	elif en_pause and event is InputEventKey and event.pressed and event.physical_keycode == KEY_M:
-		get_tree().change_scene_to_file("res://scenes/menu.tscn")
+	elif en_pause and event is InputEventKey and event.pressed and event.keycode == KEY_M:
+		# keycode = la lettre écrite sur la touche (M est à une autre place en AZERTY et en QWERTY).
+		_aller_au_menu()
 
 
 func _basculer_pause() -> void:
 	en_pause = not en_pause
 	ambiance.stream_paused = en_pause
+	Sons.mettre_en_pause(en_pause)
 	if en_pause:
 		message_avant_pause = [hud.texte_message, hud.texte_aide]
 		objets.process_mode = Node.PROCESS_MODE_DISABLED
+		_annuler_charges_tir()
 		hud.afficher_message("PAUSE", "Échap : reprendre   ·   M : menu")
 	else:
 		hud.afficher_message(message_avant_pause[0], message_avant_pause[1])
@@ -377,10 +380,20 @@ func _changer_etat(nouvel_etat: Etat, duree: float) -> void:
 	minuteur = duree
 	objets.process_mode = Node.PROCESS_MODE_INHERIT if etat == Etat.JEU else Node.PROCESS_MODE_DISABLED
 	if etat != Etat.JEU:
-		# Jeu figé : un tir en cours de charge est annulé (sa jauge ne reste pas affichée).
-		for joueur: Joueur in conteneur_joueurs.get_children():
-			joueur.charge_tir = -1.0
-			joueur.queue_redraw()
+		_annuler_charges_tir()
+
+
+# Jeu figé : un tir en cours de charge est annulé (sa jauge ne reste pas affichée, et il ne part
+# pas tout seul à la reprise si on a relâché C entre-temps).
+func _annuler_charges_tir() -> void:
+	for joueur: Joueur in conteneur_joueurs.get_children():
+		joueur.charge_tir = -1.0
+		joueur.queue_redraw()
+
+
+func _aller_au_menu() -> void:
+	Sons.arreter_tout()
+	get_tree().change_scene_to_file("res://scenes/menu.tscn")
 
 
 func _gerer_controle() -> void:

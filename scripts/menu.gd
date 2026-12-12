@@ -4,7 +4,6 @@ extends Control
 # Flèches haut/bas = choisir la ligne, gauche/droite = changer, Entrée = coup d'envoi.
 
 const SCENE_MATCH := "res://scenes/main.tscn"
-const LIGNES := ["Ton équipe", "Adversaire", "Mode", "Difficulté"]
 const NOMS_DIFFICULTE := ["Facile", "Normal", "Difficile"]
 
 @onready var labels_lignes: Array[Label] = [$Lignes/Equipe, $Lignes/Adversaire, $Lignes/Mode, $Lignes/Difficulte]
@@ -33,7 +32,7 @@ func _ready() -> void:
 
 # _unhandled_input reçoit les touches une à une (event = la touche qui vient d'être enfoncée).
 func _unhandled_input(event: InputEvent) -> void:
-	var nb_lignes := LIGNES.size() - 1 if regarder else LIGNES.size()
+	var nb_lignes := labels_lignes.size() - 1 if regarder else labels_lignes.size()  # sans Difficulté en mode Regarder
 	if event.is_action_pressed("haut"):
 		ligne = posmod(ligne - 1, nb_lignes)
 	elif event.is_action_pressed("bas"):
