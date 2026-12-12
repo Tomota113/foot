@@ -16,6 +16,13 @@ const DISTANCE_PASSE_DANS_LE_VIDE := 200.0  # si personne n'est dans la bonne di
 const DISTANCE_TACLE := 24.0  # on peut prendre le ballon au porteur adverse à moins de 24 px
 const DELAI_ENTRE_TACLES := 1.0  # secondes entre deux tentatives de tacle d'un même joueur
 const PROTECTION_APRES_PRISE := 0.5  # on ne peut pas tacler un joueur qui vient d'avoir le ballon
+# Tacle glissé (joueur contrôlé, touche X sans le ballon) : élan, portée et chance en plus,
+# mais on reste au sol un moment si on rate.
+const DUREE_GLISSADE := 0.3
+const ELAN_GLISSADE := 1.7  # vitesse de la glissade = 1,7 × vitesse de pointe
+const PORTEE_GLISSADE := 36.0
+const BONUS_GLISSADE := 0.25
+const DUREE_AU_SOL := 0.45
 const TEXTURE_OMBRE := preload("res://assets/sprites/ombre_joueur.png")
 const COULEUR_CHEVEUX := Color("1c1410")
 const COULEUR_CHAUSSURES := Color("15151a")
@@ -42,6 +49,8 @@ var ballon: Ballon  # le ballon du match, retrouvé grâce à son groupe
 var position_base := Vector2.ZERO  # place dans la formation (donnée par main.gd)
 var temps_reflexion := randf() * IA.TEMPS_REFLEXION  # minuteur des décisions de l'IA
 var delai_tacle := 0.0
+var glissade := 0.0  # temps restant de la glissade en cours
+var au_sol := 0.0  # temps restant au sol après une glissade (on ne bouge pas)
 
 
 func _ready() -> void:
@@ -50,6 +59,15 @@ func _ready() -> void:
 
 # Appelée à chaque pas de physique (60 fois par seconde). delta = durée du pas en secondes.
 func _physics_process(delta: float) -> void:
+	if glissade > 0.0 or au_sol > 0.0:
+		_glisser(delta)
+		return
+	if est_controle and not a_le_ballon() and Input.is_action_just_pressed("passer"):
+		# X sans le ballon : tacle glissé droit devant.
+		glissade = DUREE_GLISSADE
+		velocity = orientation * vitesse_max() * ELAN_GLISSADE
+		return
+
 	var direction := Vector2.ZERO
 	if est_controle:
 		# Vecteur de longueur 0 à 1 selon les flèches enfoncées (diagonales comprises).
@@ -98,23 +116,54 @@ func sens_attaque() -> float:
 	return sens
 
 
-# Près du porteur adverse, on tente de lui prendre le ballon (pas au gardien qui l'a en main).
-# Chance de réussite : 25 % de base, + 1 % tous les 3 points de défense au-dessus de sa vitesse
-# (entre 5 et 70 %).
+# Près du porteur adverse, on tente de lui prendre le ballon (automatique, pour tout le monde).
 func _tenter_tacle(delta: float) -> void:
 	delai_tacle -= delta
-	var porteur := ballon.porteur
-	if porteur == null or porteur.equipe == equipe or porteur.poste == "GB" or delai_tacle > 0.0:
-		return
-	if ballon.temps_depuis_prise < PROTECTION_APRES_PRISE:
-		return
-	if position.distance_to(porteur.position) > DISTANCE_TACLE:
+	var porteur := _porteur_taclable(DISTANCE_TACLE)
+	if porteur == null or delai_tacle > 0.0:
 		return
 	delai_tacle = DELAI_ENTRE_TACLES
-	var chance := clampf(0.25 + (stat_defense - porteur.stat_vitesse) / 300.0, 0.05, 0.7)
+	_tacler(porteur, 0.0)
+
+
+# Porteur adverse à moins de « portee » qu'on a le droit de tacler, sinon null
+# (pas le gardien qui a le ballon en main, ni un joueur qui vient de le recevoir).
+func _porteur_taclable(portee: float) -> Joueur:
+	var porteur := ballon.porteur
+	if porteur == null or porteur.equipe == equipe or porteur.poste == "GB":
+		return null
+	if ballon.temps_depuis_prise < PROTECTION_APRES_PRISE:
+		return null
+	if position.distance_to(porteur.position) > portee:
+		return null
+	return porteur
+
+
+# Chance de réussite : 25 % de base (+ bonus), + 1 % tous les 3 points de défense au-dessus
+# de la vitesse du porteur (entre 5 et 70 %, 95 % au plus avec le bonus).
+func _tacler(porteur: Joueur, bonus: float) -> void:
+	var chance := clampf(0.25 + bonus + (stat_defense - porteur.stat_vitesse) / 300.0, 0.05, 0.7 + bonus)
 	if randf() < chance:
 		ballon.changer_porteur(self)
 		porteur.delai_tacle = DELAI_ENTRE_TACLES  # le joueur taclé ne peut pas retacler tout de suite
+
+
+# Pendant la glissade : on file sur l'élan et on prend le ballon si on atteint le porteur.
+# Ensuite on reste au sol un instant (le prix d'une glissade ratée).
+func _glisser(delta: float) -> void:
+	if glissade > 0.0:
+		glissade -= delta
+		var porteur := _porteur_taclable(PORTEE_GLISSADE)
+		if porteur != null:
+			_tacler(porteur, BONUS_GLISSADE)
+			glissade = 0.0
+		if glissade <= 0.0:
+			au_sol = DUREE_AU_SOL
+	else:
+		au_sol -= delta
+	velocity = velocity.move_toward(Vector2.ZERO, FREINAGE * delta)
+	move_and_slide()
+	queue_redraw()
 
 
 # Tir dans la direction où regarde le joueur.
@@ -172,6 +221,11 @@ func _draw() -> void:
 	if est_controle:
 		draw_colored_polygon(PackedVector2Array([Vector2(0, 8), Vector2(-6, 17), Vector2(6, 17)]), Color.BLACK)
 		draw_colored_polygon(PackedVector2Array([Vector2(0, 10), Vector2(-4, 16), Vector2(4, 16)]), Color.WHITE)
+	if glissade > 0.0 or au_sol > 0.0:
+		# Tacle glissé : tout le corps est dessiné couché (draw_set_transform fait pivoter
+		# les dessins qui suivent autour des pieds), les pieds vers l'avant.
+		var cote := 1.0 if orientation.x >= 0.0 else -1.0
+		draw_set_transform(Vector2(0, -2), -cote * PI / 2)
 	# Jambes et chaussures
 	draw_rect(Rect2(-5, -10, 4, 9), couleur_peau)
 	draw_rect(Rect2(1, -10, 4, 9), couleur_peau)

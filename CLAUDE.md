@@ -125,7 +125,8 @@ docs/           direction visuelle et image de référence → Claude
 - Passage au foot à 11 après le prototype futsal.
 
 ## Phase 1 : prototype de match futsal 5 contre 5
-Touches : flèches = bouger, **X** = passer, **C** = tirer, **Espace** = changer de joueur ;
+Touches : flèches = bouger, **X** = passer (sans le ballon : tacle glissé), **C** = tirer,
+**Espace** = changer de joueur ;
 menu : flèches + Entrée ; fin de match : Entrée = revanche, Échap = menu.
 Le ballon rebondit sur les bords (pas de touches ni de corners pour l'instant).
 Physique du ballon maison (vitesse + frottement + rebond), pas de RigidBody2D.
@@ -260,6 +261,10 @@ Physique du ballon maison (vitesse + frottement + rebond), pas de RigidBody2D.
 - **Buts d'agy** (12/12, 1h40) : `terrain.gd` dessine `but_gauche.png` / `but_droit.png` (×2) en
   plaçant le pied du poteau du bas (repère d'`assets/README.md`) sur (±560, 42). Le reste des sprites
   3/4 (joueurs, gardiens, stade) attend le quota Nano Banana (réinitialisation annoncée vers 04h46).
+- **Tacle glissé** (`joueur.gd`) : X sans le ballon = glissade droit devant (0,3 s, élan 1,7 × la
+  vitesse de pointe), prise du ballon si on passe à moins de 36 px du porteur avec +25 % de chance,
+  puis 0,45 s au sol (on ne bouge plus). Le joueur est dessiné couché (`draw_set_transform`).
+  Le tacle automatique reste actif pour tout le monde. Essai : ~45 % de réussite à portée.
 
 ## Couches de collision (physique 2D)
 - Couche 1 = murs (StaticBody2D du terrain, valeur par défaut).
