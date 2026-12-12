@@ -1,4 +1,5 @@
 extends Node2D
+class_name Main
 # Scène principale = le match : crée les deux équipes, gère le joueur contrôlé au clavier,
 # le chrono, le score, les coups d'envoi, la mi-temps et la fin du match.
 # Arbre : Camera2D, Terrain, Objets (tri par profondeur) → Joueurs (les 10, créés ici) et Ballon, Hud.
@@ -49,19 +50,26 @@ var minuteur := 0.0  # temps restant de la pause en cours (engagement, but, mi-t
 var periode := 1  # 1re ou 2e mi-temps
 var temps_restant := DUREE_MI_TEMPS  # le chrono s'arrête pendant les pauses, comme en futsal
 var score := [0, 0]
+var equipe_au_ballon_avant := -1  # pour repérer le moment où l'adversaire récupère le ballon
 var noms_equipes := ["ROU", "BLE"]  # abréviations, remplacées par celles de la ligue
 var maillots := COULEURS_MAILLOTS.duplicate()
 var shorts := COULEURS_SHORTS.duplicate()
 
 
 func _ready() -> void:
-	# Deux équipes de la ligue tirées au hasard (l'humain joue la première).
+	# Les deux clubs choisis dans le menu, sinon (scène lancée seule) deux clubs au hasard.
+	# L'humain joue toujours le club de gauche (equipe 0).
 	var donnees_equipes := [{}, {}]
-	var ligue := Ligue.charger(CHEMIN_LIGUE)
-	if not ligue.is_empty():
-		var equipes: Array = ligue["equipes"].duplicate()
-		equipes.shuffle()
-		donnees_equipes = [equipes[0], equipes[1]]
+	if not Partie.clubs.is_empty():
+		donnees_equipes = Partie.clubs
+		humain_joue = humain_joue and Partie.humain_joue
+	else:
+		var ligue := Ligue.charger(CHEMIN_LIGUE)
+		if not ligue.is_empty():
+			var equipes: Array = ligue["equipes"].duplicate()
+			equipes.shuffle()
+			donnees_equipes = [equipes[0], equipes[1]]
+	if not donnees_equipes[0].is_empty():
 		_choisir_couleurs(donnees_equipes)
 	for equipe in 2:
 		_creer_equipe(equipe, donnees_equipes[equipe])
@@ -156,9 +164,11 @@ func _physics_process(delta: float) -> void:
 				_fin_de_pause()
 		Etat.FIN:
 			# ui_accept = Entrée ou Espace (action fournie par Godot). Espace sert aussi à changer de
-			# joueur : on l'ignore ici pour ne pas relancer par erreur. Recharger la scène = nouveau match.
+			# joueur : on l'ignore ici pour ne pas relancer par erreur. Recharger la scène = revanche.
 			if Input.is_action_just_pressed("ui_accept") and not Input.is_action_just_pressed("changer_joueur"):
 				get_tree().reload_current_scene()
+			elif Input.is_action_just_pressed("ui_cancel"):  # Échap
+				get_tree().change_scene_to_file("res://scenes/menu.tscn")
 
 
 # Recopie la fiche JSON d'un joueur (nom, numéro, stats 1-99) dans le Joueur.
@@ -206,7 +216,7 @@ func _fin_de_periode() -> void:
 		var resultat := "MATCH NUL"
 		if score[0] != score[1]:
 			resultat = "VICTOIRE " + noms_equipes[0 if score[0] > score[1] else 1]
-		hud.afficher_message("FIN DU MATCH", "%s  %d - %d  %s   ·   %s   ·   Entrée : rejouer" \
+		hud.afficher_message("FIN DU MATCH", "%s  %d - %d  %s   ·   %s   ·   Entrée : revanche   ·   Échap : menu" \
 				% [noms_equipes[0], score[0], score[1], noms_equipes[1], resultat])
 		_changer_etat(Etat.FIN, 0.0)
 
@@ -251,6 +261,13 @@ func _gerer_controle() -> void:
 	if porteur != null and porteur.equipe == EQUIPE_HUMAINE and porteur.poste != "GB" \
 			and porteur != joueur_controle:
 		_controler(porteur)
+	# Quand l'adversaire récupère le ballon, on prend le défenseur le plus proche du ballon.
+	var equipe_au_ballon := porteur.equipe if porteur != null else -1
+	if equipe_au_ballon != EQUIPE_HUMAINE and equipe_au_ballon != -1 \
+			and equipe_au_ballon != equipe_au_ballon_avant:
+		_controler(_joueur_le_plus_proche_du_ballon(null))
+	if equipe_au_ballon != -1:
+		equipe_au_ballon_avant = equipe_au_ballon
 
 	# Espace : on passe au joueur de champ le plus proche du ballon (autre que l'actuel).
 	# Ignoré si on a le ballon : on garde le porteur.

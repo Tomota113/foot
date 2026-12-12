@@ -125,7 +125,8 @@ docs/           direction visuelle et image de référence → Claude
 - Passage au foot à 11 après le prototype futsal.
 
 ## Phase 1 : prototype de match futsal 5 contre 5
-Touches prévues : flèches = bouger, **X** = passer, **C** = tirer, **Espace** = changer de joueur.
+Touches : flèches = bouger, **X** = passer, **C** = tirer, **Espace** = changer de joueur ;
+menu : flèches + Entrée ; fin de match : Entrée = revanche, Échap = menu.
 Le ballon rebondit sur les bords (pas de touches ni de corners pour l'instant).
 Physique du ballon maison (vitesse + frottement + rebond), pas de RigidBody2D.
 
@@ -240,6 +241,13 @@ Physique du ballon maison (vitesse + frottement + rebond), pas de RigidBody2D.
   56 paires = 0,45) ; `Ligue.charger()` écarte les équipes mal formées (`_equipe_valide`) et renvoie
   vide s'il en reste moins de 2 (repli sur les équipes par défaut) ; stats bornées 1-99 ; but sur le
   gong → fin de période directe ; Espace ne relance pas le match sur l'écran de fin.
+- **Menu et confort** : `scenes/menu.tscn` + `scripts/menu.gd` = scène de départ (`run/main_scene`).
+  Choix de son club, de l'adversaire (jamais le même) et du mode Jouer / Regarder (IA contre IA),
+  note moyenne des titulaires affichée. Les choix passent au match par `scripts/partie.gd`
+  (`class_name Partie`, variables `static` qui survivent au changement de scène). `main.gd`
+  (`class_name Main`) lit `Partie.clubs` ; sans menu (F6 sur main.tscn) : deux clubs au hasard.
+  Fin de match : Entrée = revanche (`reload_current_scene`), Échap = menu. Contrôle automatique :
+  quand l'adversaire récupère le ballon, on prend le joueur de champ le plus proche du ballon.
 
 ## Couches de collision (physique 2D)
 - Couche 1 = murs (StaticBody2D du terrain, valeur par défaut).
