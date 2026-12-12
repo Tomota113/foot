@@ -1,0 +1,9 @@
+Lis CLAUDE.md et AGY.md. Mission : relecture du tir chargé (commit 31799cb) et des buteurs + statistiques de fin de match (commit 24c1412).
+
+Rappels : n'écris que dans reviews/ ; ne touche ni scripts/, ni scenes/, ni assets/, ni docs/, ni data/ ; aucun commit.
+
+Relis scripts/joueur.gd (charge_tir, tirer(force), _dessiner_jauge_tir, signal a_tire, _tir_cadre), scripts/ballon.gd (dernier_joueur), scripts/main.gd (_sur_tir, possession, _but, _minute, _lignes_stats), scripts/hud.gd (afficher_stats) et scenes/hud.tscn (panneau Stats).
+
+Vérifie en particulier : charge annulée ou tir parti au bon moment dans tous les cas (perte du ballon, tacle, fin de période, pause du jeu pendant qu'on garde C), la formule de tir cadré dans les deux sens d'attaque et après la mi-temps, le buteur et le « c.s.c. » (y compris un but marqué en conduisant le ballon dans le filet, ou juste après un arrêt du gardien), la minute affichée, le panneau de stats avec beaucoup de buteurs (débordement ?), et la lisibilité pour un débutant Godot.
+
+Écris reviews/etape-tir-stats.md avec des points 🔴 bloquant / 🟠 important / 🟢 suggestion (fichier et ligne pour chacun). S'il n'y a rien, dis-le. À la fin : un résumé court.
