@@ -1,0 +1,9 @@
+Lis CLAUDE.md et AGY.md. Mission : relecture de l'intégration des sprites 3/4 (commit 70a3c07).
+
+Rappels : n'écris que dans reviews/ ; ne touche ni scripts/, ni scenes/, ni assets/, ni docs/, ni data/ ; aucun commit.
+
+Relis scripts/joueur.gd (_draw, _sprites_du_poste, _dessiner_sprite, plonger), scripts/ballon.gd (appel à plonger lors d'un arrêt) et scripts/terrain.gd (_dessiner_decor), en les comparant à docs/direction_visuelle.md et assets/README.md (taille des cases, point d'appui, lignes de la planche, position de stade_fond.png).
+
+Vérifie en particulier : la bonne ligne et la bonne colonne choisies pour chaque animation, le retournement du profil gauche, le dessin couché du tacle glissé, le plongeon du gardien, la position du fond par rapport à la pelouse et à la caméra (zoom 0.5, position (0, -40)), et le repli sur la silhouette si un fichier manque.
+
+Écris reviews/etape-sprites.md avec des points 🔴 bloquant / 🟠 important / 🟢 suggestion (fichier et ligne pour chacun). S'il n'y a rien, dis-le. À la fin : un résumé court.
