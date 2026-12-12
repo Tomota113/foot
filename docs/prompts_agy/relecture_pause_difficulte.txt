@@ -1,0 +1,9 @@
+Lis CLAUDE.md et AGY.md. Mission : relecture de la pause (commit 5af8c0a) et du choix de difficulté (commit 04c5737).
+
+Rappels : n'écris que dans reviews/ ; ne touche ni scripts/, ni scenes/, ni assets/, ni docs/, ni data/ ; aucun commit.
+
+Relis scripts/main.gd (_unhandled_input, _basculer_pause, en_pause, BONUS_DIFFICULTE, _ajuster_difficulte), scripts/hud.gd (texte_message, texte_aide), scripts/menu.gd, scripts/partie.gd et scenes/menu.tscn.
+
+Vérifie en particulier : pause pendant chaque état (engagement, jeu, but, mi-temps) puis reprise (message, minuteur, objets figés ou non), Échap sur l'écran de fin, touche M, sons pendant la pause, tir en charge au moment de la pause ; menu : navigation avec la ligne Difficulté cachée en mode Regarder, difficulté appliquée seulement à l'équipe de l'IA et seulement quand un humain joue, stats bornées 1-99.
+
+Écris reviews/etape-pause-difficulte.md avec des points 🔴 bloquant / 🟠 important / 🟢 suggestion (fichier et ligne pour chacun). S'il n'y a rien, dis-le. À la fin : un résumé court.
