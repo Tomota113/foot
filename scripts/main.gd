@@ -26,6 +26,9 @@ const COULEURS_GARDIENS := [Color("39d98a"), Color("f2c230"), Color("ff4fa3"), C
 const COULEURS_SECOURS := [Color("d62828"), Color("1d4ed8"), Color("f2c230"), Color("15151a"), Color("ffffff")]
 const COULEUR_PELOUSE := Color("4f9a3a")
 const ECART_COULEUR_MIN := 0.45  # en dessous, deux couleurs se confondent à l'écran
+# Difficulté choisie dans le menu (Partie.difficulte) : points ajoutés aux stats de l'équipe de
+# l'IA quand un humain joue (facile, normal, difficile).
+const BONUS_DIFFICULTE := [-15, 0, 10]
 const COULEURS_PEAU := [Color("8d5524"), Color("5c3a1e"), Color("c68642"), Color("3d2314"), Color("a0662f")]
 
 # Déroulement du match. Un « enum » donne des noms à des nombres : Etat.JEU vaut 1, etc.
@@ -144,6 +147,8 @@ func _creer_equipe(equipe: int, club: Dictionary) -> void:
 			_appliquer_fiche(joueur, fiches[i])
 		elif joueur.poste == "GB":
 			joueur.stat_gardien = 75
+		if humain_joue and equipe != EQUIPE_HUMAINE:
+			_ajuster_difficulte(joueur, BONUS_DIFFICULTE[Partie.difficulte])
 		if joueur.poste == "GB":
 			# Gardien : une couleur différente des deux équipes et de l'autre gardien.
 			var prises := maillots.duplicate()
@@ -201,6 +206,15 @@ func _appliquer_fiche(joueur: Joueur, fiche: Dictionary) -> void:
 	joueur.stat_tir = clampi(int(stats["tir"]), 1, 99)
 	joueur.stat_defense = clampi(int(stats["defense"]), 1, 99)
 	joueur.stat_gardien = clampi(int(stats["gardien"]), 1, 99)
+
+
+# Ajoute « bonus » à toutes les stats d'un joueur de l'IA, en restant entre 1 et 99.
+func _ajuster_difficulte(joueur: Joueur, bonus: int) -> void:
+	joueur.stat_vitesse = clampi(joueur.stat_vitesse + bonus, 1, 99)
+	joueur.stat_passe = clampi(joueur.stat_passe + bonus, 1, 99)
+	joueur.stat_tir = clampi(joueur.stat_tir + bonus, 1, 99)
+	joueur.stat_defense = clampi(joueur.stat_defense + bonus, 1, 99)
+	joueur.stat_gardien = clampi(joueur.stat_gardien + bonus, 1, 99)
 
 
 # Tout le monde à sa place, ballon au centre, et le pivot de « equipe » prêt à engager.

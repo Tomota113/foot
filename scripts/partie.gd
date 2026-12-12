@@ -6,3 +6,4 @@ class_name Partie
 
 static var clubs: Array = []  # [club de gauche, club de droite] tels que dans le JSON ; vide = au hasard
 static var humain_joue := true  # false = mode « regarder » (IA contre IA)
+static var difficulte := 1  # 0 = facile, 1 = normal, 2 = difficile (voir Main.BONUS_DIFFICULTE)

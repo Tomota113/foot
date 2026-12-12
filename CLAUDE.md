@@ -303,6 +303,10 @@ Physique du ballon maison (vitesse + frottement + rebond), pas de RigidBody2D.
   `Objets` figé, chrono arrêté, murmure de foule en pause (`stream_paused`), message « PAUSE » ;
   Échap reprend (message précédent remis, `_changer_etat(etat, minuteur)`), M = menu.
 
+- **Difficulté** (menu, ligne « Difficulté », cachée en mode Regarder) : `Partie.difficulte` (0 facile,
+  1 normal, 2 difficile, gardée d'un match à l'autre) ; `Main.BONUS_DIFFICULTE` = −15 / 0 / +10 ajoutés
+  à toutes les stats des joueurs de l'IA (`_ajuster_difficulte`, bornes 1-99) quand un humain joue.
+
 ## Couches de collision (physique 2D)
 - Couche 1 = murs (StaticBody2D du terrain, valeur par défaut).
 - Couche 2 = joueurs : `collision_layer = 2`, `collision_mask = 3` (murs + autres joueurs).

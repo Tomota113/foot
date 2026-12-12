@@ -1,18 +1,20 @@
 extends Control
-# Menu d'avant-match : choix de son équipe, de l'adversaire et du mode (jouer ou regarder).
+# Menu d'avant-match : choix de son équipe, de l'adversaire, du mode (jouer ou regarder)
+# et de la difficulté.
 # Flèches haut/bas = choisir la ligne, gauche/droite = changer, Entrée = coup d'envoi.
 
 const SCENE_MATCH := "res://scenes/main.tscn"
-const LIGNES := ["Ton équipe", "Adversaire", "Mode"]
+const LIGNES := ["Ton équipe", "Adversaire", "Mode", "Difficulté"]
+const NOMS_DIFFICULTE := ["Facile", "Normal", "Difficile"]
 
-@onready var labels_lignes: Array[Label] = [$Lignes/Equipe, $Lignes/Adversaire, $Lignes/Mode]
+@onready var labels_lignes: Array[Label] = [$Lignes/Equipe, $Lignes/Adversaire, $Lignes/Mode, $Lignes/Difficulte]
 @onready var couleurs: Array[ColorRect] = [$Lignes/Equipe/Couleur, $Lignes/Adversaire/Couleur]
 @onready var label_details: Label = $Details
 
 var equipes: Array = []  # clubs de la ligue
 var choix := [0, 1]  # indice du club de gauche et de droite dans « equipes »
 var regarder := false
-var ligne := 0  # ligne sélectionnée (0, 1 ou 2)
+var ligne := 0  # ligne sélectionnée (0 à 3)
 
 
 func _ready() -> void:
@@ -31,10 +33,11 @@ func _ready() -> void:
 
 # _unhandled_input reçoit les touches une à une (event = la touche qui vient d'être enfoncée).
 func _unhandled_input(event: InputEvent) -> void:
+	var nb_lignes := LIGNES.size() - 1 if regarder else LIGNES.size()
 	if event.is_action_pressed("haut"):
-		ligne = posmod(ligne - 1, LIGNES.size())
+		ligne = posmod(ligne - 1, nb_lignes)
 	elif event.is_action_pressed("bas"):
-		ligne = posmod(ligne + 1, LIGNES.size())
+		ligne = posmod(ligne + 1, nb_lignes)
 	elif event.is_action_pressed("gauche"):
 		_changer(-1)
 	elif event.is_action_pressed("droite"):
@@ -55,6 +58,9 @@ func _changer(pas: int) -> void:
 	if ligne == 2:
 		regarder = not regarder
 		return
+	if ligne == 3:
+		Partie.difficulte = clampi(Partie.difficulte + pas, 0, NOMS_DIFFICULTE.size() - 1)
+		return
 	# On saute le club déjà choisi de l'autre côté : une équipe ne joue pas contre elle-même.
 	var autre: int = choix[1 - ligne]
 	var nouveau: int = choix[ligne]
@@ -72,6 +78,10 @@ func _mettre_a_jour() -> void:
 		labels_lignes[i].text = "%s :  ◀ %s ▶" % [titres[i], club["nom"]]
 		couleurs[i].color = Color(club["couleurs"]["principale"])
 	labels_lignes[2].text = "Mode :  ◀ %s ▶" % ("Regarder (IA contre IA)" if regarder else "Jouer")
+	labels_lignes[3].text = "Difficulté :  ◀ %s ▶" % NOMS_DIFFICULTE[Partie.difficulte]
+	labels_lignes[3].visible = not regarder  # sans effet quand l'IA joue des deux côtés
+	if regarder and ligne == 3:
+		ligne = 2
 	for i in labels_lignes.size():
 		# La ligne sélectionnée est en jaune.
 		labels_lignes[i].self_modulate = Color("ffd84d") if i == ligne else Color.WHITE
