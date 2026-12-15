@@ -5,86 +5,215 @@
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1_hud")
 
+[node name="Effets" type="Control" parent="."]
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+
+[node name="Flash" type="ColorRect" parent="."]
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+color = Color(0, 0.9, 1, 0)
+
 [node name="Bandeau" type="ColorRect" parent="."]
-offset_left = 230.0
-offset_top = 4.0
-offset_right = 410.0
-offset_bottom = 34.0
-color = Color(0.09, 0.1, 0.16, 0.88)
+offset_left = 8.0
+offset_top = 6.0
+offset_right = 178.0
+offset_bottom = 50.0
+color = Color(0.03, 0.06, 0.14, 0.92)
+
+[node name="Bordure" type="ColorRect" parent="Bandeau"]
+offset_top = 42.0
+offset_right = 170.0
+offset_bottom = 44.0
+color = Color(0, 0.88, 1, 0.9)
+
+[node name="TitreArena" type="Label" parent="Bandeau"]
+offset_top = 1.0
+offset_right = 170.0
+offset_bottom = 12.0
+theme_override_colors/font_color = Color(0, 0.92, 1, 1)
+theme_override_font_sizes/font_size = 7
+text = "EGO ARENA"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="CouleurGauche" type="ColorRect" parent="Bandeau"]
 offset_left = 4.0
-offset_top = 4.0
+offset_top = 13.0
 offset_right = 10.0
-offset_bottom = 18.0
-color = Color(0.78, 0.06, 0.18, 1)
+offset_bottom = 29.0
+color = Color(0, 0.66, 1, 1)
 
 [node name="CouleurDroite" type="ColorRect" parent="Bandeau"]
-offset_left = 170.0
-offset_top = 4.0
-offset_right = 176.0
-offset_bottom = 18.0
-color = Color(0, 0.28, 0.67, 1)
+offset_left = 160.0
+offset_top = 13.0
+offset_right = 166.0
+offset_bottom = 29.0
+color = Color(0.9, 0.13, 0.29, 1)
 
 [node name="Score" type="Label" parent="Bandeau"]
 offset_left = 12.0
-offset_top = 1.0
-offset_right = 168.0
-offset_bottom = 20.0
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 14
-text = "ROU  0 - 0  BLE"
+offset_top = 11.0
+offset_right = 158.0
+offset_bottom = 30.0
+theme_override_colors/font_color = Color(0.95, 0.99, 1, 1)
+theme_override_font_sizes/font_size = 13
+text = "BL  0 - 0  RIV"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Chrono" type="Label" parent="Bandeau"]
 offset_left = 12.0
-offset_top = 18.0
-offset_right = 168.0
-offset_bottom = 30.0
-theme_override_colors/font_color = Color(1, 0.84, 0.3, 1)
-theme_override_font_sizes/font_size = 10
+offset_top = 29.0
+offset_right = 158.0
+offset_bottom = 41.0
+theme_override_colors/font_color = Color(0.75, 0.92, 1, 1)
+theme_override_font_sizes/font_size = 9
 text = "1re MT  3:00"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CalloutFond" type="ColorRect" parent="."]
+visible = false
+offset_left = 290.0
+offset_top = 10.0
+offset_right = 540.0
+offset_bottom = 38.0
+mouse_filter = 2
+color = Color(0.03, 0.08, 0.18, 0.94)
+
+[node name="BordureCallout" type="ColorRect" parent="CalloutFond"]
+offset_top = 26.0
+offset_right = 250.0
+offset_bottom = 28.0
+color = Color(0, 0.92, 1, 1)
+
+[node name="Callout" type="Label" parent="CalloutFond"]
+offset_right = 250.0
+offset_bottom = 26.0
+theme_override_colors/font_color = Color(0, 0.94, 1, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.04, 0.1, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 16
+text = "DIRECT SHOT !"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Message" type="Label" parent="."]
 visible = false
-offset_top = 140.0
+offset_top = 136.0
 offset_right = 640.0
-offset_bottom = 190.0
-theme_override_colors/font_color = Color(1, 0.9, 0.35, 1)
-theme_override_colors/font_outline_color = Color(0.09, 0.1, 0.16, 1)
+offset_bottom = 188.0
+theme_override_colors/font_color = Color(0, 0.94, 1, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.04, 0.1, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 32
-text = "BUT !"
+text = "GOAL !!"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Aide" type="Label" parent="."]
 visible = false
-offset_top = 192.0
+offset_top = 190.0
 offset_right = 640.0
 offset_bottom = 212.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0.09, 0.1, 0.16, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.04, 0.1, 1)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 12
 text = ""
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="JoueurControle" type="Label" parent="."]
+[node name="BarreEgoFond" type="ColorRect" parent="."]
+offset_left = 8.0
+offset_top = 320.0
+offset_right = 192.0
+offset_bottom = 352.0
+color = Color(0.03, 0.06, 0.14, 0.92)
+
+[node name="BordureEgo" type="ColorRect" parent="BarreEgoFond"]
+offset_right = 184.0
+offset_bottom = 2.0
+color = Color(0, 0.85, 1, 0.85)
+
+[node name="LabelEgo" type="Label" parent="BarreEgoFond"]
 offset_left = 6.0
-offset_top = 340.0
-offset_right = 320.0
-offset_bottom = 356.0
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0.09, 0.1, 0.16, 1)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 10
-text = ""
+offset_top = 3.0
+offset_right = 178.0
+offset_bottom = 16.0
+theme_override_colors/font_color = Color(0.85, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 9
+text = "EGO / FLOW  35%"
 vertical_alignment = 1
+
+[node name="PisteEgo" type="ColorRect" parent="BarreEgoFond"]
+offset_left = 6.0
+offset_top = 17.0
+offset_right = 178.0
+offset_bottom = 27.0
+color = Color(0.06, 0.12, 0.24, 1)
+
+[node name="BarreEgoRemplissage" type="ColorRect" parent="BarreEgoFond"]
+offset_left = 6.0
+offset_top = 17.0
+offset_right = 66.0
+offset_bottom = 27.0
+color = Color(0, 0.85, 1, 1)
+
+[node name="PastilleCentre" type="ColorRect" parent="."]
+offset_left = 222.0
+offset_top = 334.0
+offset_right = 418.0
+offset_bottom = 352.0
+color = Color(0.03, 0.06, 0.14, 0.9)
+
+[node name="LabelCentre" type="Label" parent="PastilleCentre"]
+offset_right = 196.0
+offset_bottom = 18.0
+theme_override_colors/font_color = Color(0.75, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 8
+text = "X:Passe/Tacle · C:Tir · Shift:Dash"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CarteJoueur" type="ColorRect" parent="."]
+offset_left = 456.0
+offset_top = 324.0
+offset_right = 632.0
+offset_bottom = 352.0
+color = Color(0.03, 0.06, 0.14, 0.92)
+
+[node name="BordureJoueur" type="ColorRect" parent="CarteJoueur"]
+offset_right = 176.0
+offset_bottom = 2.0
+color = Color(0, 0.85, 1, 0.85)
+
+[node name="JoueurControle" type="Label" parent="CarteJoueur"]
+offset_left = 6.0
+offset_top = 3.0
+offset_right = 170.0
+offset_bottom = 17.0
+theme_override_colors/font_color = Color(0.92, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 9
+text = "P1"
+vertical_alignment = 1
+
+[node name="PisteDash" type="ColorRect" parent="CarteJoueur"]
+offset_left = 6.0
+offset_top = 19.0
+offset_right = 170.0
+offset_bottom = 24.0
+color = Color(0.06, 0.12, 0.24, 1)
+
+[node name="BarreDashRemplissage" type="ColorRect" parent="CarteJoueur"]
+offset_left = 6.0
+offset_top = 19.0
+offset_right = 170.0
+offset_bottom = 24.0
+color = Color(0, 0.9, 1, 1)
 
 [node name="Stats" type="ColorRect" parent="."]
 visible = false
@@ -92,7 +221,7 @@ offset_left = 110.0
 offset_top = 216.0
 offset_right = 530.0
 offset_bottom = 332.0
-color = Color(0.09, 0.1, 0.16, 0.88)
+color = Color(0.03, 0.06, 0.14, 0.92)
 
 [node name="Gauche" type="Label" parent="Stats"]
 offset_left = 6.0
@@ -108,7 +237,7 @@ offset_left = 166.0
 offset_top = 6.0
 offset_right = 254.0
 offset_bottom = 110.0
-theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_color = Color(0, 0.9, 1, 1)
 theme_override_font_sizes/font_size = 10
 horizontal_alignment = 1
 
